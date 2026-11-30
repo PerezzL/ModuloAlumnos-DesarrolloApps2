@@ -233,6 +233,21 @@ Según su Swagger de integraciones (v2.0.0), CORE avisa al alumno con link a
 link va al préstamo (que muestra la sanción) y no al detalle de la sanción. El `actionUrl` lo
 arma CORE: aceptamos tanto `/prestamos/{loanId}` relativo como la URL absoluta.
 
+Pantallas del portal de Biblioteca que nos pasó el Módulo 3. Si no hay sesión, la Biblioteca
+pide login y después vuelve a la pantalla pedida:
+
+| Pantalla | URL |
+| --- | --- |
+| Detalle de un préstamo | `https://asignia.app/uade-net/prestamos/{loanId}` |
+| Detalle de una sanción | `https://asignia.app/uade-net/sanciones/{penaltyId}` |
+| Pagar una sanción | `https://asignia.app/uade-net/sanciones/{penaltyId}/pago` |
+| Mis préstamos | `https://asignia.app/uade-net/prestamos` |
+| Mis sanciones | `https://asignia.app/uade-net/sanciones` |
+
+Hoy solo usamos el detalle del préstamo, desde la notificación. Las demás quedan anotadas por
+si se agrega un acceso directo. Las rutas por el Gateway (`GET /api/v1/library/loans`,
+`/loans/{loanId}`, `/penalties`, `/penalties/{penaltyId}`, con el JWT del alumno) no se consumen.
+
 ## Módulo 4 — Comedor
 
 | Tema | Estado |
