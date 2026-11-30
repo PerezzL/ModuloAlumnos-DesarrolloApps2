@@ -1,7 +1,8 @@
 import { ArrowLeft, SearchX } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { ErrorApi } from '@/api/errores';
-import { estadoLegible, useCompra } from '@/compras/consultas';
+import { useCompra } from '@/compras/consultas';
+import { EstadoCompra } from '@/compras/EstadoCompra';
 import { Cargando } from '@/componentes/Cargando';
 import { ErrorCarga } from '@/componentes/ErrorCarga';
 import { EstadoVacio } from '@/componentes/EstadoVacio';
@@ -69,9 +70,7 @@ export function CompraDetalle() {
             </h2>
             {data.sede && <p className="text-sm text-texto-suave">{data.sede}</p>}
           </div>
-          <span className="rounded-full bg-fondo px-2.5 py-0.5 text-xs font-semibold text-etiqueta">
-            {estadoLegible(data.estado)}
-          </span>
+          <EstadoCompra estado={data.estado} />
         </div>
 
         <div className="overflow-x-auto">

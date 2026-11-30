@@ -8,6 +8,7 @@ import {
   useCompras,
   useSedes,
 } from '@/compras/consultas';
+import { EstadoCompra } from '@/compras/EstadoCompra';
 import { Cargando } from '@/componentes/Cargando';
 import { ErrorCarga } from '@/componentes/ErrorCarga';
 import { EstadoVacio } from '@/componentes/EstadoVacio';
@@ -225,9 +226,7 @@ function FilaCompra({ compra }: { compra: CompraResumen }) {
             .join(' · ')}
         </p>
       </div>
-      <span className="rounded-full bg-fondo px-2.5 py-0.5 text-xs font-semibold text-etiqueta">
-        {estadoLegible(compra.estado)}
-      </span>
+      <EstadoCompra estado={compra.estado} />
       <p className="w-28 text-right font-semibold tabular-nums">{formatearMonto(compra.total)}</p>
     </li>
   );
