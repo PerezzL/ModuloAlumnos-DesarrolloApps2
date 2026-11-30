@@ -44,6 +44,7 @@ const CONCEPTOS: Record<string, string> = {
   TOP_UP: 'Carga de saldo',
   STORE_PURCHASE: 'Compra en la tienda',
   DINING_RESERVATION: 'Reserva de comedor',
+  DINING_PURCHASE: 'Compra en el comedor',
   LIBRARY_FINE: 'Multa de biblioteca',
   EVENT_REGISTRATION: 'Inscripción a evento',
   SCHOLARSHIP: 'Beca',

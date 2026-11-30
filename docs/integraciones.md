@@ -116,7 +116,7 @@ Confirmado por el OpenAPI (fixtures `core/wallet-me.json` y `core/transacciones.
 | Tema | Forma |
 | --- | --- |
 | `GET /api/v1/wallets/me` | `{ walletId, userId, balance, currency, updatedAt }` |
-| Ítem de `/wallets/me/transactions` | `transactionId, status, type, concept, amount, currency, balanceAfter, externalReference, originalTransactionId, createdAt`; sin `description` (el front muestra el nombre del `concept`) |
+| Ítem de `/wallets/me/transactions` | `transactionId, status, type, concept, amount, currency, balanceAfter, externalReference, originalTransactionId, createdAt`; sin `description` (el front muestra el nombre del `concept`). `concept` es uno de `TOP_UP`, `PAYROLL`, `SCHOLARSHIP`, `ADJUSTMENT`, `LIBRARY_FINE`, `DINING_RESERVATION`, `DINING_PURCHASE`, `STORE_PURCHASE`, `EVENT_REGISTRATION` o `REFUND`; uno nuevo se muestra tal cual |
 | Ítem de `/notifications` (y del socket) | `id, userId, type, title, message, actionUrl, sourceModule, sourceReference, readAt, expiresAt, createdAt`. Leída es `readAt` no null; el `PATCH` recibe `{ read }` |
 | `PATCH /notifications/{id}` | Devuelve la notificación; 404 `NOTIFICATION_NOT_FOUND` si es de otro usuario |
 | Carga sin `Idempotency-Key` | 400 `IDEMPOTENCY_KEY_REQUIRED` |

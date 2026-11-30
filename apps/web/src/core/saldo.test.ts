@@ -19,6 +19,7 @@ describe('movimiento de saldo de CORE → Movimiento', () => {
     ['ADJUSTMENT', 'Ajuste'],
     ['LIBRARY_FINE', 'Multa de biblioteca'],
     ['DINING_RESERVATION', 'Reserva de comedor'],
+    ['DINING_PURCHASE', 'Compra en el comedor'],
     ['STORE_PURCHASE', 'Compra en la tienda'],
     ['EVENT_REGISTRATION', 'Inscripción a evento'],
     ['REFUND', 'Reintegro'],
