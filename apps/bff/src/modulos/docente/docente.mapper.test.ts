@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../../../test/fixtures';
 import { ProblemaError } from '../../comun/problema';
-import { aAsistencia, aNotasCurso, aNotasFinales } from './docente.mapper';
+import { aAsistencia, aNotasCurso } from './docente.mapper';
 
-const DEMO = 'ba310c57-a684-4dbf-a4a4-905fcfbefa08';
 const asistencias = fixture<Record<string, Record<string, unknown>>>('teacher/attendance.json');
 const bd1 = asistencias['1005']!;
 const notas = fixture<Record<string, { exams: Record<string, unknown>[] }>>('teacher/grades.json');
 const notasDesa1 = notas['1006']!;
 const examen = notasDesa1.exams[0]!;
-const resultados = fixture<Record<string, unknown[]>>('teacher/results.json')[DEMO]!;
 
 const error502 = (fn: () => unknown) => {
   try {
@@ -151,24 +149,5 @@ describe('mapper de Docente: notas', () => {
   ])('%s es 502 de DOCENTE', (_caso, cambio) => {
     const datos = { ...notasDesa1, exams: [{ ...examen, ...cambio }] };
     expect(error502(() => aNotasCurso(datos))).toMatchObject({ status: 502, modulo: 'DOCENTE' });
-  });
-});
-
-describe('mapper de Docente: notas finales', () => {
-  it('la nota de cada curso con acta; sin nota (LIBRE), null', () => {
-    const finales = aNotasFinales(resultados);
-    expect(finales.get('1001')).toBe(8);
-    expect(finales.get('1003')).toBeNull();
-    expect(finales.has('1005')).toBe(false);
-  });
-
-  it('un courseId numérico pasa a string sin interpretarlo', () => {
-    const finales = aNotasFinales([{ courseId: 42, grade: 6, result: 'APROBADO' }]);
-    expect(finales.get('42')).toBe(6);
-  });
-
-  it('una nota como string es 502 de DOCENTE', () => {
-    const datos = [{ courseId: 42, grade: '6', result: 'APROBADO' }];
-    expect(error502(() => aNotasFinales(datos))).toMatchObject({ modulo: 'DOCENTE' });
   });
 });

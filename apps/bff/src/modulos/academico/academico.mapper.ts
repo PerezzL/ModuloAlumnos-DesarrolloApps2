@@ -181,7 +181,7 @@ export function aCorrelativas(datos: unknown): Correlativa[] {
 
 export function aInscripciones(datos: unknown): InscripcionAlumno[] {
   return parsearOrigen('GESTION_ACADEMICA', InscripcionesAlumno, datos).map(
-    ({ curso, estado, fechaInscripcion }) => ({
+    ({ curso, estado, fechaInscripcion, notaFinal }) => ({
       cursoId: idOpaco(curso.id),
       comision: curso.codigo,
       asignatura: asignatura(curso.asignatura),
@@ -189,6 +189,7 @@ export function aInscripciones(datos: unknown): InscripcionAlumno[] {
       inicioPeriodo: curso.periodo.fechaInicio,
       estado,
       ...(fechaInscripcion && { fecha: fechaInscripcion }),
+      notaFinal: notaFinal ?? null,
     }),
   );
 }

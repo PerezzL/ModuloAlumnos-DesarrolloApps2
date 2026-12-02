@@ -268,8 +268,8 @@ rutas de API propias, que duplicarían el rol del BFF).
 | Identidad y sesión (id del alumno) | CORE | Lee el token / headers del Gateway |
 | Datos del alumno (nombre, plan) | Módulo 8 | Consulta |
 | Cursos, períodos, correlatividades | Módulo 9 | Consulta y cachea |
-| Inscripciones y situación | Módulo 9 | Consulta y da de alta |
-| Asistencia, notas parciales y nota final (actas) | Módulo 2 | Consulta |
+| Inscripciones, situación y nota final | Módulo 9 | Consulta y da de alta |
+| Asistencia, notas parciales y actas | Módulo 2 | Consulta |
 | Reservas de comedor | Módulo 4 | Muestra en el calendario |
 | Eventos e inscripción a eventos | Módulo 6 | Muestra en el calendario |
 | Saldo | CORE | Muestra e inicia cargas |
@@ -380,8 +380,9 @@ Definida en [`openapi.yaml`](../openapi.yaml). Rutas relativas a `/api/v1/studen
 - Sanciones y recordatorios de eventos redirigen a los portales de Biblioteca y Eventos;
   el detalle de la nota es una página propia.
 - El id del alumno se trata como string opaco.
-- La nota final sale de las actas del Módulo 2; la situación de la materia, del Módulo 9. No
-  hay notificación de nota final.
+- La nota final y la situación de la materia salen del Módulo 9, fuente única del resultado
+  oficial; el Módulo 2 se lo informa al cerrar el acta (acuerdo I-22). No hay notificación de
+  nota final.
 - La condición por asistencia la calcula el Módulo 2; el portal muestra el porcentaje contra
   el mínimo que informa, sin calcular faltas restantes.
 - El frontend consume directo de CORE auth, notificaciones y saldo; el BFF expone solo lo

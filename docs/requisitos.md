@@ -101,8 +101,8 @@ que lleva a una página con la materia y el resultado.
   desde el `actionUrl` de la notificación: instancia, fecha, nota y resultado.
 
 Pendiente: formato del `actionUrl` e identificadores (Módulo 2); payload de los eventos de
-nota parcial y final; si CORE deriva notificación para ambos; fuente única de la nota final
-(Módulo 2 o 9) para no notificar dos veces.
+nota parcial y final; si CORE deriva notificación para ambos. Resuelto: la fuente única de
+la nota final es el Módulo 9 (acuerdo I-22).
 
 ## RF5 — Notificación de sanción por préstamo tardío
 

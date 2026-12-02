@@ -13,6 +13,14 @@ import { z } from 'zod';
 const id = z.union([z.string(), z.number()]);
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'se esperaba YYYY-MM-DD');
 const hora = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, 'se esperaba HH:mm:ss');
+/** Nota (`BigDecimal`, p. ej. 8.00): como número o como texto decimal */
+const nota = z.union([
+  z.number(),
+  z
+    .string()
+    .regex(/^\d+(\.\d+)?$/, 'se esperaba una nota decimal')
+    .transform(Number),
+]);
 
 const EstadoInscripcion = z.enum([
   'INSCRIPTO',
@@ -113,7 +121,9 @@ export const Correlatividades = z
 
 /**
  * `GET /api/planificacion/alumnos/{alumnoId}/inscripciones?periodoId=`: cada inscripción con
- * su curso, que trae la asignatura y el período anidados.
+ * su curso, que trae la asignatura y el período anidados. `estado` y `notaFinal` son el
+ * resultado oficial de la cursada: el Módulo 9 es su fuente única (el Módulo 2 se lo informa
+ * al cerrar el acta). `notaFinal` viene null hasta que se carga el resultado.
  */
 export const InscripcionesAlumno = z.array(
   z
@@ -121,6 +131,7 @@ export const InscripcionesAlumno = z.array(
       id,
       fechaInscripcion: fecha.nullable().optional(),
       estado: EstadoInscripcion,
+      notaFinal: nota.nullable().optional(),
       curso: z
         .object({ ...camposCurso, asignatura: AsignaturaRef, periodo: Periodo })
         .passthrough(),

@@ -49,4 +49,6 @@ export interface InscripcionAlumno {
   estado: EstadoCursada;
   /** Fecha de inscripción, `YYYY-MM-DD` */
   fecha?: string;
+  /** Nota final oficial de la cursada; null hasta que se carga el resultado */
+  notaFinal: number | null;
 }

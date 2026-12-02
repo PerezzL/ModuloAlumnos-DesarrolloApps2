@@ -8,7 +8,6 @@ const M2 = `${GW}/api/v1/teacher/students/:alumnoId`;
 export const RUTAS_DOCENTE = {
   ASISTENCIA: `${M2}/courses/:cursoId/attendance`,
   NOTAS: `${M2}/courses/:cursoId/grades`,
-  RESULTADOS: `${M2}/results`,
   USUARIO: `${BO}/users/:userId`,
 } as const;
 
@@ -21,14 +20,6 @@ const porCurso = (archivo: string, cursoId: unknown) => {
     : HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 });
 };
 
-/** Resultados de actas del alumno de las fixtures, filtrados por `courseId` si viene */
-export const resultados = (courseId?: string | null) => {
-  const todos = Object.values(
-    fixture<Record<string, { courseId: string | number }[]>>('teacher/results.json'),
-  )[0]!;
-  return courseId ? todos.filter((r) => String(r.courseId) === courseId) : todos;
-};
-
 /** Módulo 2 y Backoffice (fichas de docentes) respondiendo con sus fixtures */
 export function docenteConFixtures() {
   return [
@@ -36,9 +27,6 @@ export function docenteConFixtures() {
       porCurso('teacher/attendance.json', params.cursoId),
     ),
     http.get(RUTAS_DOCENTE.NOTAS, ({ params }) => porCurso('teacher/grades.json', params.cursoId)),
-    http.get(RUTAS_DOCENTE.RESULTADOS, ({ request }) =>
-      HttpResponse.json(resultados(new URL(request.url).searchParams.get('courseId'))),
-    ),
     http.get(RUTAS_DOCENTE.USUARIO, ({ params }) =>
       porCurso('backoffice/users.json', params.userId),
     ),

@@ -2,7 +2,7 @@ import type { Asistencia, InstanciaExamen, NotaResumen } from '@uadenet/api-type
 import type { z } from 'zod';
 import { idOpaco, parsearOrigen } from '../comun';
 import type { NotaConDocente, NotasCurso } from './docente.modelo';
-import { AsistenciaAlumno, ExamenAlumno, NotasAlumno, ResultadosAlumno } from './docente.origen';
+import { AsistenciaAlumno, ExamenAlumno, NotasAlumno } from './docente.origen';
 
 /**
  * Asistencia del alumno en el curso. Porcentaje, mínimo y condición pasan tal como llegan: el
@@ -63,14 +63,4 @@ export function aNotasCurso(datos: unknown): NotasCurso {
     notas: n.exams.filter((e) => e.status !== 'CANCELADO').map(aNota),
     promedio: n.average ?? null,
   };
-}
-
-/** Resultados de actas del alumno → nota final por curso (null si el acta no tiene nota). */
-export function aNotasFinales(datos: unknown): ReadonlyMap<string, number | null> {
-  return new Map(
-    parsearOrigen('DOCENTE', ResultadosAlumno, datos).map((r) => [
-      idOpaco(r.courseId),
-      r.grade ?? null,
-    ]),
-  );
 }

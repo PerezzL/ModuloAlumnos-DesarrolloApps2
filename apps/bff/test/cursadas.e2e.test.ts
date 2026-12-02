@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { RUTAS_ACADEMICO } from './academico-gateway';
 import { ALUMNO, cuerpo, prepararE2E } from './app-e2e';
-import { docenteConFixtures, RUTAS_DOCENTE } from './docente-gateway';
+import { docenteConFixtures } from './docente-gateway';
 import { fixture } from './fixtures';
 
 const contrato = new Contrato();
@@ -38,39 +38,19 @@ describe('GET /cursadas', () => {
     expect((res.body as { fuentesConError: unknown }).fuentesConError).toEqual([]);
   });
 
-  it('la nota final sale de los resultados de actas del Módulo 2, en un solo pedido', async () => {
-    let pedidos = 0;
-    e2e.server.use(
-      http.get(RUTAS_ACADEMICO.INSCRIPCIONES, () => HttpResponse.json(inscripciones)),
-      http.get(RUTAS_DOCENTE.RESULTADOS, ({ params, request }) => {
-        pedidos++;
-        expect(params.alumnoId).toBe(ALUMNO);
-        expect(new URL(request.url).searchParams.has('courseId')).toBe(false);
-        return HttpResponse.json([{ courseId: '1002', grade: 10 }]);
-      }),
-    );
-    const { items } = (await e2e.get('/cursadas')).body as { items: CursadaResumen[] };
-    expect(pedidos).toBe(1);
-    expect(items.find((c) => c.cursoId === '1002')?.notaFinal).toBe(10);
-    expect(items.find((c) => c.cursoId === '1001')?.notaFinal).toBeNull();
+  // Sin handlers del Módulo 2: si el BFF lo consultara, el pedido fallaría
+  it('situación y nota final salen del Módulo 9 (fuente única); el Módulo 2 no se consulta', async () => {
+    e2e.server.use(http.get(RUTAS_ACADEMICO.INSCRIPCIONES, () => HttpResponse.json(inscripciones)));
+    const res = await e2e.get('/cursadas');
+    expect(res.status).toBe(200);
+    const body = res.body as { items: CursadaResumen[]; fuentesConError: string[] };
+    expect(body.items.find((c) => c.cursoId === '1001')).toMatchObject({
+      estado: 'APROBADO',
+      notaFinal: 8,
+    });
+    expect(body.items.find((c) => c.estado === 'LIBRE')?.notaFinal).toBeNull();
+    expect(body.fuentesConError).toEqual([]);
   });
-
-  it.each([503, 504, 502])(
-    'Módulo 2 %i: el historial sale igual, sin notas finales y con DOCENTE en fuentesConError',
-    async (status) => {
-      e2e.server.use(
-        http.get(RUTAS_ACADEMICO.INSCRIPCIONES, () => HttpResponse.json(inscripciones)),
-        http.get(RUTAS_DOCENTE.RESULTADOS, () => new HttpResponse(null, { status })),
-      );
-      const res = await e2e.get('/cursadas');
-      expect(res.status).toBe(200);
-      expect(contrato.validar('get', '/cursadas', 200, res.body).errores).toEqual([]);
-      const body = res.body as { items: CursadaResumen[]; fuentesConError: string[] };
-      expect(body.items).toHaveLength(6);
-      expect(body.items.every((c) => c.notaFinal === null)).toBe(true);
-      expect(body.fuentesConError).toEqual(['DOCENTE']);
-    },
-  );
 
   it('con periodoId, se lo pasa al Módulo 9', async () => {
     let periodoId: string | null = null;

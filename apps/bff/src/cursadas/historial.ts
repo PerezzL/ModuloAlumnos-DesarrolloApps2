@@ -18,30 +18,19 @@ export const masRecientesPrimero = (inscripciones: InscripcionAlumno[]) =>
   );
 
 /**
- * Una inscripción como cursada. La situación es la del Módulo 9 y la nota final, la del acta
- * del Módulo 2: el portal no calcula ninguna de las dos.
+ * Una inscripción como cursada. Situación y nota final son el resultado oficial que guarda el
+ * Módulo 9 (fuente única, acordada con los Módulos 2 y 9): el portal no calcula ninguna.
  */
-export const aCursadaResumen = (
-  i: InscripcionAlumno,
-  notaFinal: number | null,
-): CursadaResumen => ({
+export const aCursadaResumen = (i: InscripcionAlumno): CursadaResumen => ({
   cursoId: i.cursoId,
   asignatura: i.asignatura,
   periodo: i.periodo,
-  notaFinal,
+  notaFinal: i.notaFinal,
   estado: i.estado,
   enCurso: EN_CURSO.has(i.estado),
 });
 
-/**
- * Inscripciones del alumno y notas finales por curso → historial, de la más reciente a la más
- * antigua. Sin notas finales (el Módulo 2 no respondió), todas quedan en null.
- */
-export function aHistorial(
-  inscripciones: InscripcionAlumno[],
-  notasFinales: ReadonlyMap<string, number | null> | null,
-): CursadaResumen[] {
-  return masRecientesPrimero(inscripciones).map((i) =>
-    aCursadaResumen(i, notasFinales?.get(i.cursoId) ?? null),
-  );
+/** Inscripciones del alumno → historial, de la más reciente a la más antigua */
+export function aHistorial(inscripciones: InscripcionAlumno[]): CursadaResumen[] {
+  return masRecientesPrimero(inscripciones).map(aCursadaResumen);
 }

@@ -167,11 +167,11 @@ El módulo de mentira de cada uno está en `apps/core-falso/src/modulos/`.
 | | |
 | --- | --- |
 | Falta confirmar | La ruta del `actionUrl` de `TEACHER_EXAM_RESULT_PUBLISHED` (les propusimos `/cursadas/{courseId}/notas/{examId}`) y el acceso con el token del alumno (con CORE) |
-| Fixtures | `packages/fixtures/teacher/attendance.json`, `grades.json`, `results.json` (confirmadas; los `courseId` siguen los de las fixtures académicas) |
+| Fixtures | `packages/fixtures/teacher/attendance.json`, `grades.json` (confirmadas; los `courseId` siguen los de las fixtures académicas). `results.json` solo lo sirve el CORE falso: el BFF ya no lee `/results` |
 | Adaptador | `apps/bff/src/modulos/docente/`. Lo usa `apps/bff/src/cursadas/` (historial, detalle de cursada y de nota) |
 | Front | `apps/web/src/notificaciones/destino.ts` (único lugar que conoce el `actionUrl`: cuando confirmen la ruta, dejar una sola); `apps/web/src/cursadas/IndicadorCondicion.tsx` (margen de la alerta) |
-| Contrato | `Asistencia`, `NotaResumen`, `NotaDetalle` y la nota final del historial: confirmados |
-| Decisiones | **12**: el `examId` es el `notaId`; un 404 del Módulo 2 cuenta como falla de `DOCENTE`; cada llamada falla por separado; la nota final sale del Módulo 2 y no del 9; el nombre del docente sale de Backoffice con `gradedBy` |
+| Contrato | `Asistencia`, `NotaResumen`, `NotaDetalle`: confirmados |
+| Decisiones | **12**: el `examId` es el `notaId`; un 404 del Módulo 2 cuenta como falla de `DOCENTE`; cada llamada falla por separado; la nota final sale del Módulo 9 (acuerdo I-22, 02/12; antes salía de `/results` del Módulo 2); el nombre del docente sale de Backoffice con `gradedBy` |
 | Pruebas y demo | [`pruebas.md`](pruebas.md) "Detalle de cursada y de nota"; [`demo-guide.md`](demo-guide.md) pasos 6 y 7 |
 | Trello | "[Módulo 2 · Docente]…", "[Módulos 2 y 9] Fuente única de la nota final" e "[Integración] Módulo 2" |
 

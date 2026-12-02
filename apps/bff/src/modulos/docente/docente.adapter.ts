@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Asistencia } from '@uadenet/api-types';
 import { ProblemaError } from '../../comun/problema';
 import { GatewayClient, RespuestaModuloError } from '../../gateway/gateway.client';
-import { aAsistencia, aNotasCurso, aNotasFinales } from './docente.mapper';
+import { aAsistencia, aNotasCurso } from './docente.mapper';
 import type { NotaConDocente, NotasCurso } from './docente.modelo';
 
 /**
@@ -47,21 +47,6 @@ export class DocenteAdapter {
     const nota = notas.notas.find((n) => n.notaId === notaId);
     if (!nota) throw notaNoEncontrada();
     return nota;
-  }
-
-  /**
-   * Nota final por curso, de los resultados de actas del alumno. Con `cursoId`, solo la de
-   * ese curso. Un curso sin acta no está en el mapa.
-   */
-  async notasFinales(
-    alumnoId: string,
-    cursoId?: string,
-  ): Promise<ReadonlyMap<string, number | null>> {
-    return aNotasFinales(
-      await this.gateway.get('DOCENTE', `${rutaAlumno(alumnoId)}/results`, {
-        query: { courseId: cursoId },
-      }),
-    );
   }
 }
 

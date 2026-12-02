@@ -161,7 +161,7 @@ OpenAPI de `teacher-service` y respuestas a nuestras consultas (noviembre 2026).
 | --- | --- |
 | `GET /api/v1/students/{studentId}/courses/{courseId}/attendance` | Confirmado (agregado a pedido nuestro) |
 | `GET /api/v1/students/{studentId}/courses/{courseId}/grades` | Confirmado (agregado a pedido nuestro) |
-| `GET /api/v1/students/{studentId}/results?courseId=` (nota final) | Confirmado |
+| `GET /api/v1/students/{studentId}/results?courseId=` (resultados de actas) | Confirmado; el portal ya no lo usa: la nota final se lee del Módulo 9 (I-22, ver Módulo 9) |
 | Mismos ids que el Módulo 9 (`courseId`, `studentId` = `sub`) | Confirmado; `courseId` y `examId` son enteros |
 | Condición por asistencia | Confirmado: la calculan ellos con `threshold` |
 | Catálogo de tipos de examen (`category`) | Confirmado; puede crecer |
@@ -179,7 +179,9 @@ OpenAPI de `teacher-service` y respuestas a nuestras consultas (noviembre 2026).
   (`PARCIAL`, `RECUPERATORIO`, `INTEGRADOR`, `FINAL`), `date`, `status` (`PROGRAMADO`,
   `CANCELADO`), `phase`, `grade`, `absent`, `passed`, `gradedAt`, `gradedBy`. Para la lógica se
   usa `category`, no `type` (TP_3, etc.). No hay observaciones.
-- **Nota final:** vive en sus actas y se consulta en `/results` (`grade`, `result`, `actaType`,
+- **Nota final:** el Módulo 2 es dueño del acta y, al cerrarla, le informa cada resultado al
+  Módulo 9, que es la fuente única de la nota final (acuerdo I-22, 02/12). El detalle del acta
+  sigue en `/results` (`grade`, `result`, `actaType`,
   `actaNumber`, `resultDate`…). El evento `teacher.course-result-published.v1` va solo para
   APROBADO o DESAPROBADO y no genera notificación al alumno.
 - **Eventos:** `teacher.grade-published.v1` (por carga, solo notas nuevas o modificadas) y
@@ -193,7 +195,7 @@ Cómo lo usa el BFF (adaptador en `apps/bff/src/modulos/docente/`, servicio en
 `apps/bff/src/cursadas/`):
 
 - **Detalle de cursada:** pide en paralelo las inscripciones (Módulo 9), la asistencia, las
-  notas y la nota final de ese curso (Módulo 2). Si el curso no está entre las inscripciones,
+  notas de ese curso (Módulo 2); situación y nota final salen de la inscripción. Si el curso no está entre las inscripciones,
   es 404 `CURSADA_NO_ENCONTRADA`. Si falla el Módulo 9, falla todo el detalle. Si falla una
   llamada al Módulo 2 (caído, timeout, respuesta inválida o un 404 para un curso que el Módulo 9
   sí tiene), solo esa parte queda en null y `DOCENTE` va en `fuentesConError`.
@@ -206,9 +208,7 @@ Cómo lo usa el BFF (adaptador en `apps/bff/src/modulos/docente/`, servicio en
 - **Detalle de nota:** sale de las notas del curso (no hay ruta por examen para el alumno). El
   nombre del docente se busca en Backoffice con `gradedBy` y se cachea una hora; si Backoffice
   falla o no lo conoce, `docente` va en null y la pantalla sale igual.
-- **Historial:** la nota final sale de `/results` en un solo pedido, cruzado por curso; la
-  situación sigue saliendo del Módulo 9. Si falla el Módulo 2, el historial sale sin notas
-  finales y con `DOCENTE` en `fuentesConError`.
+- **Historial:** no consulta al Módulo 2: situación y nota final salen del Módulo 9.
 
 ## Módulo 3 — Biblioteca
 
@@ -472,8 +472,9 @@ que mande solo un `siteId`; hoy, Comedor y el filtro por sede de Compras):
 
 ## Módulo 9 — Gestión Académica y Planificación
 
-Dueño de la cursada (entidad Curso), de la inscripción y del historial. La nota final la
-tomamos del Módulo 2 (ver arriba), aunque el Módulo 9 también la expone.
+Dueño de la cursada (entidad Curso), de la inscripción y del historial, y fuente única del
+resultado oficial de cada cursada (`estado`, `notaFinal`, `fechaResultado`): acuerdo I-22 de
+los Módulos 2 y 9 (02/12). El Módulo 2 se lo informa al cerrar el acta.
 Documento de integración del Módulo 9 y respuestas a nuestras consultas (octubre 2026), más
 el pedido de alta en el Gateway que el Módulo 9 le mandó a CORE (noviembre 2026). Ese pedido
 lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confirmó.
@@ -486,7 +487,8 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
 | `GET /api/planificacion/periodos` | Implementado |
 | `GET /api/planificacion/cursos?periodoId=` | Implementado |
 | `GET /api/academica/carreras` · `/carreras/{carreraId}/planes` · `/planes/{planId}/asignaturas` | Implementado |
-| `GET /api/planificacion/cursos/{cursoId}/notas/{alumnoId}` (nota final) | Implementado |
+| `GET /api/planificacion/cursos/{cursoId}/notas/{alumnoId}` (nota final) | Implementado; el portal no lo usa porque la nota ya viene en las inscripciones |
+| Fuente única de la nota final | Resuelto (I-22, 02/12): el Módulo 9. El alumno la lee con su propio JWT (200; la de otro alumno, 403) |
 | `GET /api/planificacion/alumnos/{alumnoId}/inscripciones?periodoId=` | Forma definida en el pedido a CORE: `InscripcionAlumno[]` (ver abajo) |
 | Nombre de sede y de aula en el listado de cursos | Resuelto en el pedido a CORE: `sedeNombre` y `aulaNombre` (puede ser null) |
 | Filtro `planId` y `asignatura` anidada en el listado de cursos | Propuesto, no previsto; no hace falta (ver abajo) |
@@ -538,9 +540,12 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
 - POST de inscripción: 201 `{ id, alumnoId, fechaInscripcion, estado, notaFinal, fechaResultado }`,
   sin `cursoId`. Estados: `INSCRIPTO`, `CURSANDO`, `BAJA`, `REGULAR`, `LIBRE`, `APROBADO`,
   `DESAPROBADO`.
-- Nota final: la carga el Módulo 2 y el Módulo 9 la expone en
-  `GET /cursos/{cursoId}/notas/{alumnoId}` (`{ alumnoId, notaFinal, estado, fechaResultado }`).
-  El portal no la usa: la toma de las actas del Módulo 2 (`/results`, ver arriba).
+- Nota final: la informa el Módulo 2 al cerrar el acta y el Módulo 9 la guarda en la
+  inscripción; también la expone en `GET /cursos/{cursoId}/notas/{alumnoId}`
+  (`{ alumnoId, notaFinal, estado, fechaResultado }`). El portal toma `estado` y `notaFinal`
+  de las inscripciones del alumno, que ya pide para el historial. `notaFinal` es `BigDecimal`
+  (p. ej. 8.00) y viene null hasta que se carga el resultado; el adaptador acepta número o
+  texto decimal. `fechaResultado` no se muestra. Las inscripciones en `BAJA` se muestran.
 - `resultado.publicado` se publica por RabbitMQ para Analítica; no llega a CORE ni genera
   notificación al alumno.
 - El Módulo 2 obtiene el listado de inscriptos directamente del Módulo 9; el Módulo 1 no lo entrega.

@@ -98,7 +98,7 @@ Cuando un módulo confirma o cambia su respuesta:
 | `academic/inscripcion-rechazos.provisional.json` | Rechazos de ese POST (códigos genéricos), por caso |
 | `teacher/attendance.json` | `GET /api/v1/students/{studentId}/courses/{courseId}/attendance`, por curso |
 | `teacher/grades.json` | `GET /api/v1/students/{studentId}/courses/{courseId}/grades`, por curso |
-| `teacher/results.json` | `GET /api/v1/students/{studentId}/results`, por alumno |
+| `teacher/results.json` | `GET /api/v1/students/{studentId}/results`, por alumno. Solo lo sirve el CORE falso: el BFF ya no lo lee |
 | `core/notificaciones.provisional.json` | Semilla de `GET /api/v1/notifications` |
 | `core/wallet-me.json` | `GET /api/v1/wallets/me` |
 | `core/transacciones.json` | Semilla de `GET /api/v1/wallets/me/transactions` |
