@@ -174,7 +174,7 @@ const notificacionesIniciales = (): NotificacionCore[] => [
     type: 'EVENT_REMINDER',
     title: 'Se acerca tu evento',
     message: 'Jornada de Desarrollo de Software — 12 de octubre, 18:00',
-    actionUrl: '/events/ev-1',
+    actionUrl: '/eventos/ev-1',
     readAt: null,
     createdAt: '2026-10-03T21:00:00.000Z',
   },

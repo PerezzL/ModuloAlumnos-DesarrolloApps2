@@ -31,7 +31,11 @@ describe('traducción de actionUrl', () => {
     };
     expect(destinoDe('LIBRARY_PENALTY_APPLIED', '/prestamos/loan-1', conBase)).toEqual(esperado);
     expect(
-      destinoDe('LIBRARY_PENALTY_APPLIED', 'https://asignia.app/uade-net/prestamos/loan-1', conBase),
+      destinoDe(
+        'LIBRARY_PENALTY_APPLIED',
+        'https://asignia.app/uade-net/prestamos/loan-1',
+        conBase,
+      ),
     ).toEqual(esperado);
     expect(
       destinoDe('LIBRARY_PENALTY_APPLIED', 'https://asignia.app/otro/prestamos/loan-1', conBase),
@@ -41,23 +45,30 @@ describe('traducción de actionUrl', () => {
     ).toBeNull();
   });
 
-  it('recordatorio → portal de Eventos, relativo o absoluto al mismo origen', () => {
-    const esperado = {
-      tipo: 'externo',
-      url: 'https://eventos.test/events/ev-1',
-      portal: 'Eventos',
-    };
-    expect(destinoDe('EVENT_REMINDER', '/events/ev-1', portales)).toEqual(esperado);
-    expect(destinoDe('EVENT_REMINDER', 'https://eventos.test/events/ev-1', portales)).toEqual(
-      esperado,
-    );
-  });
+  it.each(['EVENT_REMINDER', 'EVENT_RESCHEDULED', 'EVENT_CANCELLED'])(
+    '%s → detalle del evento en el portal de Eventos, relativo o absoluto al mismo origen',
+    (tipo) => {
+      const esperado = (ruta: string) => ({
+        tipo: 'externo',
+        url: `https://eventos.test${ruta}`,
+        portal: 'Eventos',
+      });
+      // `/eventos/{id}` es la ruta real del front del Módulo 6; `/events/{id}`, la del catálogo
+      for (const ruta of ['/eventos/ev-1', '/events/ev-1']) {
+        expect(destinoDe(tipo, ruta, portales)).toEqual(esperado(ruta));
+        expect(destinoDe(tipo, `https://eventos.test${ruta}`, portales)).toEqual(esperado(ruta));
+      }
+    },
+  );
 
   it.each([
     ['vacío', 'EVENT_REMINDER', ''],
     ['null', 'EVENT_REMINDER', null],
     ['otro origen', 'EVENT_REMINDER', 'https://malicioso.test/events/ev-1'],
     ['protocolo relativo', 'EVENT_REMINDER', '//malicioso.test/events/ev-1'],
+    ['evento de otro origen', 'EVENT_CANCELLED', 'https://malicioso.test/eventos/ev-1'],
+    ['otra ruta del portal de Eventos', 'EVENT_RESCHEDULED', '/eventos/ev-1/inscripcion'],
+    ['listado de eventos', 'EVENT_REMINDER', '/eventos'],
     ['javascript:', 'LIBRARY_PENALTY_APPLIED', 'javascript:alert(1)'],
     ['formato desconocido', 'TEACHER_EXAM_RESULT_PUBLISHED', '/teacher/exams/123'],
     ['formato anterior', 'TEACHER_EXAM_RESULT_PUBLISHED', '/teacher/courses/c/exams/1'],

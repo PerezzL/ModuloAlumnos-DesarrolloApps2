@@ -128,7 +128,6 @@ Pendiente (la fixture `core/notificaciones.provisional.json` sigue provisional p
 | Tema | Suposición |
 | --- | --- |
 | `actionUrl` de `TEACHER_EXAM_RESULT_PUBLISHED` | `/student/courses/{courseId}/exams/{examId}`, provisorio del Módulo 2; les propusimos `/cursadas/{courseId}/notas/{examId}` |
-| `actionUrl` de `EVENT_REMINDER` | `/events/{eventoId}`, relativa (ejemplo de la sección 8.1) |
 | Paginación de `/notifications` | El OpenAPI solo documenta `read` y devuelve `nextCursor`; seguimos mandando `limit` y `cursor` |
 | Paginación de `/wallets/me/transactions` | El OpenAPI solo documenta `limit` ("a lo sumo 100") y devuelve `nextCursor`; seguimos mandando `cursor` |
 | Límite de 100 pedidos por minuto en el proxy | Pendiente: todo lo del BFF sale de una sola IP |
@@ -143,7 +142,8 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
   notificación llevan a la misma pantalla.
 - `LIBRARY_PENALTY_APPLIED` → detalle del préstamo en el portal de Biblioteca
   (`/prestamos/{loanId}` sobre `VITE_BIBLIOTECA_URL`, confirmado por el Módulo 3).
-- `EVENT_REMINDER` → portal de Eventos, con la URL base de `VITE_EVENTOS_URL`.
+- `EVENT_REMINDER`, `EVENT_RESCHEDULED` y `EVENT_CANCELLED` → detalle del evento en el portal
+  de Eventos (`/eventos/{eventoId}` sobre `VITE_EVENTOS_URL`). Ver Módulo 6.
 - `DINING_NO_SHOW` (falta a un turno de comedor, lo crea CORE desde el Módulo 4) → se muestra
   sin enlace, a propósito: la consigna no pide destino para este aviso y el
   `/dining/reservations/{id}` que manda CORE no existe en ningún front (el Módulo 4 no tiene
@@ -372,6 +372,9 @@ Cómo lo usa el BFF (`GET /compras` y `GET /compras/{orderId}`, adaptador en
 | Recordatorio `evento.recordatorio` | Confirmado |
 | Si `hasta` es inclusivo cuando se envía solo la fecha | Pendiente |
 | Nombre del evento en el catálogo de CORE (`events.reminder.requested.v1`) | Pendiente |
+| `actionUrl` de sus notificaciones: `{FRONTEND_BASE_URL}/eventos/{id}`, absoluta | Visto en su código (G8, 02/12) |
+| Tipos `EVENT_RESCHEDULED` y `EVENT_CANCELLED` | Visto en su código (G8, 02/12) |
+| Origen de su front en producción (valor de `VITE_EVENTOS_URL`) | Pendiente |
 
 Listado:
 
@@ -396,6 +399,20 @@ los eventos con `yaInscripto` y convierte las fechas a `-03:00`.
 
 Recordatorio: `tipo`, `usuarioId` (el mismo id del JWT de CORE), `eventoId`, `titulo`,
 `fechaInicio`, `locacion` (texto ya armado, por ejemplo "Aula Magna — Monserrat") y `url`.
+
+Notificaciones (prueba de integración de G8 del 01 y 02/12, leyendo el código de los dos repos):
+
+- El Módulo 6 manda el recordatorio y los avisos de evento reprogramado y cancelado
+  (`EVENT_REMINDER`, `EVENT_RESCHEDULED`, `EVENT_CANCELLED`) con un `actionUrl` absoluto
+  `{FRONTEND_BASE_URL}/eventos/{id}`, que es la ruta real de su front. El catálogo de CORE usa
+  `/events/{id}` de ejemplo, pero esa ruta no existe en su front. Si pasan a publicar
+  `events.reminder.requested.v1`, CORE copia `detailsUrl` tal cual como `actionUrl`.
+- `destino.ts` acepta las dos rutas, relativas o absolutas dentro de `VITE_EVENTOS_URL`, para los
+  tres tipos. Una URL absoluta navega solo si su origen es exactamente el de `VITE_EVENTOS_URL`.
+- Pendiente con el Módulo 6: qué origen usa su front en producción. El default de su
+  configuración cambió entre commits (`https://uadenet-eventos-web.vercel.app` y
+  `https://uadenet-eventos.vercel.app` en `main`). Mientras no se configure `VITE_EVENTOS_URL`
+  con ese origen, las notificaciones de eventos no navegan.
 
 ## Módulo 8 — Backoffice
 

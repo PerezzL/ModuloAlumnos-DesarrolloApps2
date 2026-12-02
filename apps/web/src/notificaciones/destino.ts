@@ -9,7 +9,9 @@ import { config } from '@/config';
  *   pantalla propia del detalle de la nota. Cuando confirmen, queda una sola.
  * - `LIBRARY_PENALTY_APPLIED`: `/prestamos/{loanId}` (detalle del préstamo, confirmado por el
  *   Módulo 3) → portal de Biblioteca.
- * - `EVENT_REMINDER`: `/events/{eventoId}` → portal de Eventos.
+ * - `EVENT_REMINDER`, `EVENT_RESCHEDULED`, `EVENT_CANCELLED`: `/eventos/{eventoId}` (la ruta real
+ *   del front del Módulo 6, relativa o absoluta) o `/events/{eventoId}` (la del catálogo de CORE)
+ *   → detalle del evento en el portal de Eventos.
  *
  * Solo se navega a rutas propias o a los portales configurados; un `actionUrl` vacío, con
  * otro formato o hacia otro origen devuelve null (no se navega).
@@ -27,7 +29,7 @@ const EXAMEN = [
   new RegExp(`^/cursadas/${ID}/notas/${ID}/?$`),
 ];
 const PRESTAMO = new RegExp(`^/prestamos/${ID}/?$`);
-const EVENTO = new RegExp(`^/events/${ID}/?$`);
+const EVENTO = new RegExp(`^/(?:eventos|events)/${ID}/?$`);
 
 /**
  * `actionUrl` relativa al portal (lo normal en CORE) o absoluta dentro del portal configurado →
@@ -77,7 +79,9 @@ export function destinoDe(
       const ruta = rutaEnPortal(actionUrl, portales.biblioteca);
       return ruta && PRESTAMO.test(ruta) ? externo(portales.biblioteca!, ruta, 'Biblioteca') : null;
     }
-    case 'EVENT_REMINDER': {
+    case 'EVENT_REMINDER':
+    case 'EVENT_RESCHEDULED':
+    case 'EVENT_CANCELLED': {
       const ruta = rutaEnPortal(actionUrl, portales.eventos);
       return ruta && EVENTO.test(ruta) ? externo(portales.eventos!, ruta, 'Eventos') : null;
     }

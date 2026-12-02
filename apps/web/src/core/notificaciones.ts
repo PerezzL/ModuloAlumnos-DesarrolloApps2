@@ -15,7 +15,11 @@ import { pedirCore } from './http';
  */
 
 export type TipoConocido =
-  'TEACHER_EXAM_RESULT_PUBLISHED' | 'LIBRARY_PENALTY_APPLIED' | 'EVENT_REMINDER';
+  | 'TEACHER_EXAM_RESULT_PUBLISHED'
+  | 'LIBRARY_PENALTY_APPLIED'
+  | 'EVENT_REMINDER'
+  | 'EVENT_RESCHEDULED'
+  | 'EVENT_CANCELLED';
 
 export interface Notificacion {
   id: string;

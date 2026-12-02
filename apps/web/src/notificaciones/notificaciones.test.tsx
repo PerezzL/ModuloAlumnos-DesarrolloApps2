@@ -197,13 +197,8 @@ describe('destino al tocar una notificación (H26, H28, H29)', () => {
   });
 
   it.each([
-    [
-      'sanción',
-      /sanción de biblioteca/i,
-      'Biblioteca',
-      'https://biblioteca.test/prestamos/loan-1',
-    ],
-    ['recordatorio', /se acerca tu evento/i, 'Eventos', 'https://eventos.test/events/ev-1'],
+    ['sanción', /sanción de biblioteca/i, 'Biblioteca', 'https://biblioteca.test/prestamos/loan-1'],
+    ['recordatorio', /se acerca tu evento/i, 'Eventos', 'https://eventos.test/eventos/ev-1'],
   ])(
     'la %s avisa que sale del portal y abre la URL configurada',
     async (_c, nombre, portal, url) => {

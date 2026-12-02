@@ -175,7 +175,7 @@ Datos de octubre de 2026:
 | Socket caído | Disparar con el portal cerrado y después abrirlo | Aparece igual (se pide por REST al conectar) |
 | Otro alumno | Disparar con `"email": "j.perez@uade.edu.ar"` | A `v.moreno` no le llega |
 | Marcar leída / todas | Desde el centro de notificaciones | Baja el contador |
-| Destino de cada tipo | Abrir cada una | Nota → detalle de nota; sanción → portal de Biblioteca; evento → portal de Eventos. Los `actionUrl` son provisionales |
+| Destino de cada tipo | Abrir cada una | Nota → detalle de nota; sanción → portal de Biblioteca; evento → detalle del evento en el portal de Eventos (`/eventos/{id}`). Los `actionUrl` son provisionales |
 | Sin notificaciones | `j.perez` | Estado vacío |
 
 ### Inscripción

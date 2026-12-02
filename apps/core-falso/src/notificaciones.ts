@@ -103,7 +103,7 @@ export function ejemplo(tipo: TipoNotificacion) {
       type: tipo,
       title: 'Tu evento comienza en una semana',
       message: 'Torneo interfacultades de ajedrez — 7 de noviembre, 10:00',
-      actionUrl: '/events/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      actionUrl: '/eventos/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
       sourceModule: 'events',
       sourceReference: `event/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d/reminder/${ref}`,
       expiresAt: '2026-11-07T13:00:00.000Z',

@@ -208,7 +208,9 @@ El módulo de mentira de cada uno está en `apps/core-falso/src/modulos/`.
 
 | | |
 | --- | --- |
-| Falta confirmar | Si `hasta` es inclusivo con solo la fecha; nombre del recordatorio en el catálogo de CORE |
+| Falta confirmar | Si `hasta` es inclusivo con solo la fecha; nombre del recordatorio en el catálogo de CORE; origen de su front en producción |
+| Configuración | `VITE_EVENTOS_URL` tiene que ser exactamente el origen de su front: sus notificaciones traen un `actionUrl` absoluto `{FRONTEND_BASE_URL}/eventos/{id}` y otro origen no navega |
+| Front | `apps/web/src/notificaciones/destino.ts` acepta `/eventos/{id}` y `/events/{id}` para `EVENT_REMINDER`, `EVENT_RESCHEDULED` y `EVENT_CANCELLED`; si el catálogo deja de usar `/events/`, se puede quitar |
 | Fixtures | `packages/fixtures/events/eventos.json` (ya confirmada) |
 | Adaptador | `apps/bff/src/modulos/eventos/eventos.adapter.ts` pide hasta el día siguiente para cubrir los dos casos; si `hasta` es inclusivo, se puede simplificar |
 | Trello | "[Módulo 6 · Eventos]…" e "[Integración] Módulo 6" |
