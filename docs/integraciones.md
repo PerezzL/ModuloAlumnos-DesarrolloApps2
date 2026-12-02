@@ -409,7 +409,7 @@ Recordatorio: `tipo`, `usuarioId` (el mismo id del JWT de CORE), `eventoId`, `ti
 | Campos de la ficha | Confirmado: `userId`, `email`, `firstName`, `lastName`, `documentId`, `fileNumber`, `roles`, `status`, `siteId`. No hay `careerId` en la raíz: la carrera viene solo en `careers[]` (G8, 02/12) |
 | `careers: [{ careerId, planId }]` (un plan por carrera, asignado en el alta) | Confirmado: obligatorio en la ficha de la spec |
 | Límite de pedidos | 120 por minuto por módulo, contado por el token de servicio. Si se pasa, `429 HTTP_429` con `Retry-After` |
-| Tokens del CORE real | A verificar con la primera llamada: la spec (02/11) dice que el backend desplegado valida los del CORE simulado |
+| Tokens del CORE real | Los acepta el deploy `backend-integracion-41b2dbda` (G8, 02/12). A verificar en Railway: `BACKOFFICE_INTERNAL_URL` tiene que apuntar a ese deploy |
 
 Respuesta de CORE (26/11) sobre el 403: lo devuelve Backoffice, no el Gateway (cuando rechaza
 CORE, el código es `AUTH_FORBIDDEN`). CORE no le va a dar `backoffice:read` al rol STUDENT

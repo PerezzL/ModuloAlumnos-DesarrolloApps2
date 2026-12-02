@@ -9,8 +9,7 @@ import { SedesBackoffice, UsuarioBackoffice } from './backoffice.origen';
  * del token. Los campos que no vengan se omiten.
  *
  * Carrera: la primera de `careerIds` del token de CORE. Si el token no trae ninguna, la de
- * Backoffice: la primera de `careers` (comprometido, sin publicar) o, si no viene, el
- * `careerId` suelto (confirmado). Plan: el primero de `planIds` del token; si no trae ninguno,
+ * Backoffice: la primera de `careers` (la ficha no trae `careerId` en la raíz). Plan: el primero de `planIds` del token; si no trae ninguno,
  * el que Backoffice da para la carrera elegida, o null si no la tiene (la oferta usa entonces
  * el plan activo de la carrera en el Módulo 9).
  *
@@ -42,10 +41,7 @@ export function aFicha(alumno: Alumno, datos: unknown): FichaAlumno {
             planId: carrera ? idOpaco(carrera.planId) : null,
           }),
     },
-    carreraId:
-      delToken ??
-      (carrera ? idOpaco(carrera.careerId) : null) ??
-      (usuario.careerId != null ? idOpaco(usuario.careerId) : null),
+    carreraId: delToken ?? (carrera ? idOpaco(carrera.careerId) : null),
   };
 }
 

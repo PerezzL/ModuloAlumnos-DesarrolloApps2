@@ -9,7 +9,6 @@
     "roles": ["STUDENT"],
     "status": "ACTIVE",
     "siteId": "3e9b0a12-55cc-4d77-9a01-6b2f8c4e1d90",
-    "careerId": "3",
     "careers": [
       {
         "careerId": "3",
@@ -27,7 +26,6 @@
     "roles": ["STUDENT"],
     "status": "ACTIVE",
     "siteId": "3e9b0a12-55cc-4d77-9a01-6b2f8c4e1d90",
-    "careerId": null,
     "careers": []
   },
   "7c1d9e2a-3b4f-4a5c-9d6e-8f7a0b1c2d3e": {
@@ -40,7 +38,6 @@
     "roles": ["TEACHER"],
     "status": "ACTIVE",
     "siteId": "3e9b0a12-55cc-4d77-9a01-6b2f8c4e1d90",
-    "careerId": null,
     "careers": []
   },
   "9e2f0a1b-4c5d-4e6f-8a7b-1c2d3e4f5a6b": {
@@ -53,7 +50,6 @@
     "roles": ["TEACHER"],
     "status": "ACTIVE",
     "siteId": "3e9b0a12-55cc-4d77-9a01-6b2f8c4e1d90",
-    "careerId": null,
     "careers": []
   },
   "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e": {
@@ -66,7 +62,6 @@
     "roles": ["TEACHER"],
     "status": "ACTIVE",
     "siteId": "3e9b0a12-55cc-4d77-9a01-6b2f8c4e1d90",
-    "careerId": null,
     "careers": []
   }
 }

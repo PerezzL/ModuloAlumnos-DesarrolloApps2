@@ -62,7 +62,7 @@ paths:
         Combina la identidad de CORE con los datos personales de Backoffice
         (`GET /api/v1/backoffice/users/{userId}`). Pantallas: header y Home (4.2).
       x-fuentes: [CORE, Módulo 8]
-      x-estado-fuente: confirmado (ficha de Backoffice); `careers` comprometido, sin publicar
+      x-estado-fuente: confirmado (ficha de Backoffice, con `careers`)
       responses:
         '200':
           description: Perfil del alumno
