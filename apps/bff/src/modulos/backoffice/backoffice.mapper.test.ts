@@ -41,20 +41,17 @@ describe('mapper de Backoffice → ficha del alumno', () => {
     });
   });
 
-  it('careers null es lo mismo que sin carreras: sin plan, con el careerId suelto', () => {
+  it('careers null es lo mismo que sin carreras: sin plan ni carrera', () => {
     expect(aFicha(alumno, { ...conPlan, careers: null })).toMatchObject({
       perfil: { planId: null },
-      carreraId: '3',
+      carreraId: null,
     });
   });
 
-  it('sin careers ni careerId, no hay carrera', () => {
-    expect(aFicha(alumno, { ...conPlan, careers: null, careerId: null }).carreraId).toBeNull();
-  });
-
-  it('careers manda sobre el careerId suelto', () => {
-    const distintos = { ...conPlan, careerId: '5', careers: [{ careerId: '3', planId: '12' }] };
-    expect(aFicha(alumno, distintos).carreraId).toBe('3');
+  it('un careerId en la raíz se ignora: la carrera sale solo de careers', () => {
+    const conRaiz = { ...conPlan, careerId: '5', careers: [{ careerId: '3', planId: '12' }] };
+    expect(aFicha(alumno, conRaiz).carreraId).toBe('3');
+    expect(aFicha(alumno, { ...conRaiz, careers: [] }).carreraId).toBeNull();
   });
 
   it('con varias carreras se toma la primera', () => {
@@ -76,11 +73,11 @@ describe('mapper de Backoffice → ficha del alumno', () => {
     });
   });
 
-  it('sin careers, planId se omite (Backoffice no lo informó) y la carrera es el careerId', () => {
+  it('sin careers, planId se omite (Backoffice no lo informó) y no hay carrera', () => {
     const { careers: _, ...sinCampo } = conPlan;
     const ficha = aFicha(alumno, sinCampo);
     expect(ficha.perfil).not.toHaveProperty('planId');
-    expect(ficha.carreraId).toBe('3');
+    expect(ficha.carreraId).toBeNull();
   });
 
   it('los campos que Backoffice no manda quedan afuera, sin romper', () => {

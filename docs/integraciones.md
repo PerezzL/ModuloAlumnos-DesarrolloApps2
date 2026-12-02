@@ -144,6 +144,11 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
 - `LIBRARY_PENALTY_APPLIED` → detalle del préstamo en el portal de Biblioteca
   (`/prestamos/{loanId}` sobre `VITE_BIBLIOTECA_URL`, confirmado por el Módulo 3).
 - `EVENT_REMINDER` → portal de Eventos, con la URL base de `VITE_EVENTOS_URL`.
+- `DINING_NO_SHOW` (falta a un turno de comedor, lo crea CORE desde el Módulo 4) → se muestra
+  sin enlace, a propósito: la consigna no pide destino para este aviso y el
+  `/dining/reservations/{id}` que manda CORE no existe en ningún front (el Módulo 4 no tiene
+  router ni `GET /reservations/{id}` para el alumno; G8, 02/12). Si el Módulo 4 publica esa
+  pantalla, se agrega como Biblioteca y Eventos (`VITE_COMEDOR_URL` y un caso en `destino.ts`).
 - Se acepta un `actionUrl` relativo al portal o absoluto dentro del portal configurado (si el
   portal tiene ruta base, como `https://asignia.app/uade-net`, tiene que estar debajo de ella);
   otro origen, otro formato o un tipo desconocido no navega (solo marca la notificación como leída).
@@ -397,14 +402,14 @@ Recordatorio: `tipo`, `usuarioId` (el mismo id del JWT de CORE), `eventoId`, `ti
 | Tema | Estado |
 | --- | --- |
 | Spec de las lecturas internas ("BO1") | Publicada: Swagger en <https://frontend-production-d79fc.up.railway.app/docs/swagger-ui/index.html> ("Lecturas internas para otros backends") |
-| Cómo se lee | **Directo a Backoffice, con token de servicio**, por `https://backend-production-e464.up.railway.app/internal/v1` (`BACKOFFICE_INTERNAL_URL`). No pasa por el Gateway ni lleva `X-Core-Signature` |
+| Cómo se lee | **Directo a Backoffice, con token de servicio**, por `https://backend-integracion-41b2dbda.up.railway.app/internal/v1` (`BACKOFFICE_INTERNAL_URL`). No pasa por el Gateway ni lleva `X-Core-Signature`. El deploy viejo (`backend-production-e464…`) valida los tokens del CORE simulado y con los del CORE real responde 401: no usarlo (aviso de G8, 02/12) |
 | `GET /internal/v1/users/{userId}` | Confirmado. Pide `backoffice:read` y `backoffice:people:read`, que `student-service` tiene. Misma respuesta que `GET /api/v1/backoffice/users/{userId}` |
 | `GET /internal/v1/sites?status=&cursor=&limit=` | Confirmado. Pide `backoffice:read`. Misma respuesta que `GET /api/v1/backoffice/sites` |
 | Por el Gateway con el token del alumno | **No:** Backoffice responde `403 FORBIDDEN` a `/users/{id}` y a `/sites` (verificado en Railway el 26/11), y CORE no le da `backoffice:read` a STUDENT |
-| Campos de la ficha | Confirmado: `userId`, `email`, `firstName`, `lastName`, `documentId`, `fileNumber`, `roles`, `status`, `siteId`, `careerId` |
+| Campos de la ficha | Confirmado: `userId`, `email`, `firstName`, `lastName`, `documentId`, `fileNumber`, `roles`, `status`, `siteId`. No hay `careerId` en la raíz: la carrera viene solo en `careers[]` (G8, 02/12) |
 | `careers: [{ careerId, planId }]` (un plan por carrera, asignado en el alta) | Confirmado: obligatorio en la ficha de la spec |
 | Límite de pedidos | 120 por minuto por módulo, contado por el token de servicio. Si se pasa, `429 HTTP_429` con `Retry-After` |
-| Tokens del CORE real | A verificar con la primera llamada: la spec (02/11) dice que el backend desplegado valida los del CORE simulado |
+| Tokens del CORE real | Los acepta el deploy `backend-integracion-41b2dbda` (G8, 02/12). A verificar en Railway: `BACKOFFICE_INTERNAL_URL` tiene que apuntar a ese deploy |
 
 Respuesta de CORE (26/11) sobre el 403: lo devuelve Backoffice, no el Gateway (cuando rechaza
 CORE, el código es `AUTH_FORBIDDEN`). CORE no le va a dar `backoffice:read` al rol STUDENT

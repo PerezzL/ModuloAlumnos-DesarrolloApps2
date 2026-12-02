@@ -60,9 +60,10 @@ paths:
       summary: Datos del alumno autenticado
       description: >
         Combina la identidad de CORE con los datos personales de Backoffice
-        (`GET /api/v1/backoffice/users/{userId}`). Pantallas: header y Home (4.2).
+        (`GET /internal/v1/users/{userId}`, directo a Backoffice con el token de servicio de
+        CORE y el `X-User-Id` del alumno). Pantallas: header y Home (4.2).
       x-fuentes: [CORE, Módulo 8]
-      x-estado-fuente: confirmado (ficha de Backoffice); `careers` comprometido, sin publicar
+      x-estado-fuente: confirmado (ficha de Backoffice, con `careers`)
       responses:
         '200':
           description: Perfil del alumno
@@ -132,7 +133,8 @@ paths:
       summary: Inscribir al alumno en una comisión
       description: >
         Comanda la inscripción en el Módulo 9
-        (`POST /api/planificacion/cursos/{cursoId}/inscripciones`), que es la fuente de verdad
+        (`POST /api/v1/academic/planificacion/cursos/{cursoId}/inscripciones` por el Gateway),
+        que es la fuente de verdad
         y vuelve a validar correlatividades. El portal no persiste la inscripción.
         No se reintenta automáticamente ante un error de red.
       x-fuentes: [Módulo 9]
@@ -487,7 +489,8 @@ paths:
       operationId: getSedes
       summary: Catálogo de sedes
       description: >
-        Sedes de la universidad según Backoffice (`GET /api/v1/backoffice/sites`), ordenadas
+        Sedes de la universidad según Backoffice (`GET /internal/v1/sites`, directo a
+        Backoffice con el token de servicio de CORE), ordenadas
         por nombre. Incluye las inactivas, porque puede haber compras viejas en ellas. Se
         cachea una hora en el BFF. Uso: opciones del filtro por sede de Compras (4.10).
       x-fuentes: [Módulo 8]
