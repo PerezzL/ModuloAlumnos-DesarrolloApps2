@@ -64,6 +64,7 @@ describe('traducción de actionUrl', () => {
     ['path traversal', 'TEACHER_EXAM_RESULT_PUBLISHED', '/student/courses/../exams/x'],
     ['tipo anterior', 'EXAM_RESULT_PUBLISHED', '/student/courses/c/exams/1'],
     ['tipo desconocido', 'NUEVO_TIPO', '/events/ev-1'],
+    ['falta al comedor (sin portal de Comedor)', 'DINING_NO_SHOW', '/dining/reservations/r-1'],
     ['ruta de otro tipo', 'LIBRARY_PENALTY_APPLIED', '/events/ev-1'],
     ['ruta anterior de sanción', 'LIBRARY_PENALTY_APPLIED', '/library/loan-1/penalty'],
   ])('%s → no navega', (_caso, tipo, url) => {

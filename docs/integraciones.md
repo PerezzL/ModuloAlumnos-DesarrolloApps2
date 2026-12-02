@@ -144,6 +144,11 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
 - `LIBRARY_PENALTY_APPLIED` → detalle del préstamo en el portal de Biblioteca
   (`/prestamos/{loanId}` sobre `VITE_BIBLIOTECA_URL`, confirmado por el Módulo 3).
 - `EVENT_REMINDER` → portal de Eventos, con la URL base de `VITE_EVENTOS_URL`.
+- `DINING_NO_SHOW` (falta a un turno de comedor, lo crea CORE desde el Módulo 4) → se muestra
+  sin enlace, a propósito: la consigna no pide destino para este aviso y el
+  `/dining/reservations/{id}` que manda CORE no existe en ningún front (el Módulo 4 no tiene
+  router ni `GET /reservations/{id}` para el alumno; G8, 02/12). Si el Módulo 4 publica esa
+  pantalla, se agrega como Biblioteca y Eventos (`VITE_COMEDOR_URL` y un caso en `destino.ts`).
 - Se acepta un `actionUrl` relativo al portal o absoluto dentro del portal configurado (si el
   portal tiene ruta base, como `https://asignia.app/uade-net`, tiene que estar debajo de ella);
   otro origen, otro formato o un tipo desconocido no navega (solo marca la notificación como leída).
