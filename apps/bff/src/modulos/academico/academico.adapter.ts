@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { Asignatura, Inscripcion, ItemCalendario } from '@uadenet/api-types';
 import type { Rango } from '../../calendario/rango';
 import { CacheTtl } from '../../comun/cache';
@@ -35,6 +35,7 @@ const es404 = (error: unknown) =>
 /** Módulo 9 · Gestión Académica. Único lugar que conoce la forma de sus respuestas. */
 @Injectable()
 export class AcademicoAdapter {
+  private readonly logger = new Logger(AcademicoAdapter.name);
   // Las correlativas traen el nombre de cada asignatura: con esto se cachean los dos datos
   private readonly correlatividades = new CacheTtl<Correlativa[]>(TTL_CATALOGO_MS);
   private readonly asignaturasPlan = new CacheTtl<Asignatura[]>(TTL_CATALOGO_MS);
@@ -60,6 +61,11 @@ export class AcademicoAdapter {
       await this.gateway.get('GESTION_ACADEMICA', '/planificacion/cursos', {
         query: { periodoId },
       }),
+      (descartado) =>
+        this.logger.warn(
+          { periodoId, ...descartado },
+          'Curso del Módulo 9 fuera de esquema: no se ofrece',
+        ),
     );
   }
 
