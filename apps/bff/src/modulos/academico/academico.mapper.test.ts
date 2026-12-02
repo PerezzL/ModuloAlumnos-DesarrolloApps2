@@ -135,10 +135,19 @@ describe('mapper de Gestión Académica: cursos y materias del plan', () => {
     expect(c!.horarios).toEqual([{ dia: 'SABADO', desde: '09:00', hasta: '13:00', aula: null }]);
   });
 
-  it('un día fuera de lunes a sábado es 502', () => {
-    es502(() =>
-      aCursos([curso({ diaSemana: 'SUNDAY', horaInicio: '09:00:00', horaFin: '13:00:00' })]),
-    );
+  it('un curso en domingo sale con su horario', () => {
+    const [c] = aCursos([
+      curso({ diaSemana: 'SUNDAY', horaInicio: '09:00:00', horaFin: '13:00:00' }),
+    ]);
+    expect(c!.horarios).toEqual([{ dia: 'DOMINGO', desde: '09:00', hasta: '13:00', aula: null }]);
+  });
+
+  it('un día desconocido deja ese curso sin horario y no tumba al resto', () => {
+    const resultado = aCursos([
+      curso({ id: 1, diaSemana: 'LUNDI', horaInicio: '09:00:00', horaFin: '13:00:00' }),
+      curso({ id: 2, diaSemana: 'MONDAY', horaInicio: '09:00:00', horaFin: '13:00:00' }),
+    ]);
+    expect(resultado.map((c) => c.horarios.length)).toEqual([0, 1]);
   });
 
   it('no ofrece comisiones canceladas ni finalizadas', () => {
@@ -201,6 +210,12 @@ describe('mapper de Gestión Académica: inscripciones del alumno', () => {
       estado: 'APROBADO',
       fecha: '2025-07-22',
     });
+  });
+
+  it('una inscripción a un curso en domingo no es error', () => {
+    const conCurso = datos[0] as { curso: object };
+    const domingo = { ...conCurso, curso: { ...conCurso.curso, diaSemana: 'SUNDAY' } };
+    expect(aInscripciones([domingo])).toHaveLength(1);
   });
 
   it('un estado desconocido es 502', () => {

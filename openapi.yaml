@@ -741,7 +741,7 @@ components:
       properties:
         dia:
           type: string
-          enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO]
+          enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO]
         desde: { type: string, example: "18:30" }
         hasta: { type: string, example: "22:30" }
         aula: { type: string, nullable: true }

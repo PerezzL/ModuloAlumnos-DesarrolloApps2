@@ -74,22 +74,24 @@ const DIAS: Record<string, Horario['dia']> = {
   THURSDAY: 'JUEVES',
   FRIDAY: 'VIERNES',
   SATURDAY: 'SABADO',
+  SUNDAY: 'DOMINGO',
 };
 
 /** `HH:mm:ss` → `HH:MM`, como lo pide el contrato. */
 const horaCorta = (hora: string) => hora.slice(0, 5);
 
-/** El único horario del curso, o ninguno si viene incompleto. */
+/** El único horario del curso, o ninguno si viene incompleto o con un día desconocido. */
 function horarios(c: {
   diaSemana?: string | null;
   horaInicio?: string | null;
   horaFin?: string | null;
   aulaNombre?: string | null;
 }): Horario[] {
-  if (!c.diaSemana || !c.horaInicio || !c.horaFin) return [];
+  const dia = c.diaSemana ? DIAS[c.diaSemana] : undefined;
+  if (!dia || !c.horaInicio || !c.horaFin) return [];
   return [
     {
-      dia: DIAS[c.diaSemana]!,
+      dia,
       desde: horaCorta(c.horaInicio),
       hasta: horaCorta(c.horaFin),
       aula: c.aulaNombre ?? null,

@@ -47,14 +47,12 @@ export const Periodos = z.array(Periodo);
 const AsignaturaRef = z.object({ id, codigo: z.string(), nombre: z.string() }).passthrough();
 
 /**
- * Horario de un curso: uno solo, con el día en inglés. Cursos viejos pueden traerlo en null.
- * Un día fuera de lunes a sábado invalida la respuesta.
+ * Horario de un curso: uno solo, con el día en inglés (`java.time.DayOfWeek`, domingo
+ * incluido). Cursos viejos pueden traerlo en null. El día no se restringe acá: uno que el
+ * mapper no conoce deja el curso sin horario en lugar de invalidar todos los cursos.
  */
 const camposHorario = {
-  diaSemana: z
-    .enum(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'])
-    .nullable()
-    .optional(),
+  diaSemana: z.string().nullable().optional(),
   horaInicio: hora.nullable().optional(),
   horaFin: hora.nullable().optional(),
   aulaNombre: z.string().nullable().optional(),
