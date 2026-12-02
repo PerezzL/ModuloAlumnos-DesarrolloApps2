@@ -402,11 +402,11 @@ Recordatorio: `tipo`, `usuarioId` (el mismo id del JWT de CORE), `eventoId`, `ti
 | Tema | Estado |
 | --- | --- |
 | Spec de las lecturas internas ("BO1") | Publicada: Swagger en <https://frontend-production-d79fc.up.railway.app/docs/swagger-ui/index.html> ("Lecturas internas para otros backends") |
-| Cómo se lee | **Directo a Backoffice, con token de servicio**, por `https://backend-production-e464.up.railway.app/internal/v1` (`BACKOFFICE_INTERNAL_URL`). No pasa por el Gateway ni lleva `X-Core-Signature` |
+| Cómo se lee | **Directo a Backoffice, con token de servicio**, por `https://backend-integracion-41b2dbda.up.railway.app/internal/v1` (`BACKOFFICE_INTERNAL_URL`). No pasa por el Gateway ni lleva `X-Core-Signature`. El deploy viejo (`backend-production-e464…`) valida los tokens del CORE simulado y con los del CORE real responde 401: no usarlo (aviso de G8, 02/12) |
 | `GET /internal/v1/users/{userId}` | Confirmado. Pide `backoffice:read` y `backoffice:people:read`, que `student-service` tiene. Misma respuesta que `GET /api/v1/backoffice/users/{userId}` |
 | `GET /internal/v1/sites?status=&cursor=&limit=` | Confirmado. Pide `backoffice:read`. Misma respuesta que `GET /api/v1/backoffice/sites` |
 | Por el Gateway con el token del alumno | **No:** Backoffice responde `403 FORBIDDEN` a `/users/{id}` y a `/sites` (verificado en Railway el 26/11), y CORE no le da `backoffice:read` a STUDENT |
-| Campos de la ficha | Confirmado: `userId`, `email`, `firstName`, `lastName`, `documentId`, `fileNumber`, `roles`, `status`, `siteId`, `careerId` |
+| Campos de la ficha | Confirmado: `userId`, `email`, `firstName`, `lastName`, `documentId`, `fileNumber`, `roles`, `status`, `siteId`. No hay `careerId` en la raíz: la carrera viene solo en `careers[]` (G8, 02/12) |
 | `careers: [{ careerId, planId }]` (un plan por carrera, asignado en el alta) | Confirmado: obligatorio en la ficha de la spec |
 | Límite de pedidos | 120 por minuto por módulo, contado por el token de servicio. Si se pasa, `429 HTTP_429` con `Retry-After` |
 | Tokens del CORE real | A verificar con la primera llamada: la spec (02/11) dice que el backend desplegado valida los del CORE simulado |
