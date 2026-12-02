@@ -57,16 +57,3 @@ export const NotasAlumno = z
     exams: z.array(ExamenAlumno),
   })
   .passthrough();
-
-/**
- * Respuesta de `GET /students/{studentId}/results` (fixture `teacher/results.json`): los
- * resultados de actas del alumno. Solo se declara lo que usa el portal.
- */
-export const ResultadosAlumno = z.array(
-  z
-    .object({
-      courseId: id,
-      grade: z.number().nullable().optional(),
-    })
-    .passthrough(),
-);

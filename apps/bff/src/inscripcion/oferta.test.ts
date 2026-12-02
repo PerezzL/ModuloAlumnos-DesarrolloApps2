@@ -43,6 +43,7 @@ const inscripcionEn = (
   asignatura: { id: 'x', nombre: 'x' },
   periodo: { id: '4', nombre: '1° cuatrimestre 2027' },
   estado,
+  notaFinal: null,
 });
 
 describe('cursos del plan', () => {

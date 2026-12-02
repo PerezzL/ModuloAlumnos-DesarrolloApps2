@@ -14,7 +14,6 @@ const moduloNueve = () =>
 const moduloDosCaido = (status: number) => [
   http.get(RUTAS_DOCENTE.ASISTENCIA, () => new HttpResponse(null, { status })),
   http.get(RUTAS_DOCENTE.NOTAS, () => new HttpResponse(null, { status })),
-  http.get(RUTAS_DOCENTE.RESULTADOS, () => new HttpResponse(null, { status })),
 ];
 
 const validar = (status: number, body: unknown) =>
@@ -79,20 +78,16 @@ describe('GET /cursadas/{cursoId}', () => {
     expect(promedio).toBe(5.75);
   });
 
-  it('la nota final sale de los resultados de actas del Módulo 2 para ese curso', async () => {
-    let courseId: string | null = null;
-    e2e.server.use(
-      moduloNueve(),
-      http.get(RUTAS_DOCENTE.RESULTADOS, ({ request, params }) => {
-        expect(params.alumnoId).toBe(ALUMNO);
-        courseId = new URL(request.url).searchParams.get('courseId');
-        return HttpResponse.json([{ courseId, grade: 9, result: 'APROBADO' }]);
-      }),
-      ...docenteConFixtures(),
-    );
-    const res = await e2e.get('/cursadas/1005');
-    expect(res.body).toMatchObject({ notaFinal: 9 });
-    expect(courseId).toBe('1005');
+  it('la nota final es la del Módulo 9, aunque el Módulo 2 esté caído', async () => {
+    e2e.server.use(moduloNueve(), ...moduloDosCaido(503));
+    const res = await e2e.get('/cursadas/1001');
+    validar(200, res.body);
+    expect(res.body).toMatchObject({
+      estado: 'APROBADO',
+      notaFinal: 8,
+      asistencia: null,
+      fuentesConError: ['DOCENTE'],
+    });
   });
 
   it('un curso en el que el alumno no está inscripto es 404', async () => {
@@ -128,7 +123,7 @@ describe('GET /cursadas/{cursoId}', () => {
     [504, 'timeout'],
     [502, 'respuesta inválida'],
   ])(
-    'Módulo 2 %i (%s): 200 con asistencia, notas y nota final en null y DOCENTE en fuentesConError',
+    'Módulo 2 %i (%s): 200 con asistencia y notas en null y DOCENTE en fuentesConError',
     async (status) => {
       e2e.server.use(moduloNueve(), ...moduloDosCaido(status));
       const res = await e2e.get('/cursadas/1005');

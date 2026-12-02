@@ -23,7 +23,7 @@ const aNotaResumen = ({ docenteId: _d, ...nota }: NotaConDocente) => nota;
 
 /**
  * Historial (RF3, 4.4), detalle de cursada (RF3, 4.5) y de una nota (RF4, 4.7). La situación,
- * la materia y la comisión salen del Módulo 9; asistencia, notas y nota final, del Módulo 2;
+ * la nota final, la materia y la comisión salen del Módulo 9; asistencia y notas, del Módulo 2;
  * el nombre del docente, de Backoffice. Las llamadas van en paralelo; el portal no guarda nada.
  */
 @Injectable()
@@ -37,35 +37,26 @@ export class CursadasService {
   ) {}
 
   /**
-   * Sin el Módulo 9 no hay historial. Si fallan las notas finales del Módulo 2, el historial
-   * sale igual con `notaFinal` en null y `DOCENTE` en `fuentesConError`.
+   * Todo el historial (situación y nota final incluidas) sale del Módulo 9: sin él no hay
+   * historial. No consulta otros módulos, así que `fuentesConError` va vacío.
    */
   async historial(alumnoId: string, periodoId?: string): Promise<Historial> {
-    const [inscripciones, finales] = await Promise.allSettled([
-      this.academico.inscripciones(alumnoId, periodoId),
-      this.docente.notasFinales(alumnoId),
-    ]);
-    if (inscripciones.status === 'rejected') throw inscripciones.reason;
-    const fuentes = new FuentesConError(this.logger);
-    const notasFinales = fuentes.de(finales, 'notas finales');
-    return {
-      items: aHistorial(inscripciones.value, notasFinales),
-      fuentesConError: fuentes.lista(),
-    };
+    const inscripciones = await this.academico.inscripciones(alumnoId, periodoId);
+    return { items: aHistorial(inscripciones), fuentesConError: [] };
   }
 
   /**
    * Sin el Módulo 9 no hay detalle: su falla es la de toda la respuesta. Si falla el Módulo 2
    * (caído, timeout, respuesta inválida o un 404 que contradice al Módulo 9), la cursada sale
-   * igual con lo que no cargó en null y `DOCENTE` en `fuentesConError`. Asistencia, notas y
-   * nota final son llamadas distintas: si falla una sola, solo esa queda en null.
+   * igual con lo que no cargó en null y `DOCENTE` en `fuentesConError`. Asistencia y notas son
+   * llamadas distintas: si falla una sola, solo esa queda en null. La nota final es la del
+   * Módulo 9 y no depende del Módulo 2.
    */
   async detalle(alumnoId: string, cursoId: string): Promise<CursadaDetalle> {
-    const [inscripciones, asistencia, notas, finales] = await Promise.allSettled([
+    const [inscripciones, asistencia, notas] = await Promise.allSettled([
       this.academico.inscripciones(alumnoId),
       this.docente.asistencia(alumnoId, cursoId),
       this.docente.notas(alumnoId, cursoId),
-      this.docente.notasFinales(alumnoId, cursoId),
     ]);
     if (inscripciones.status === 'rejected') throw inscripciones.reason;
     // Primero el Módulo 9: si no cursa ahí es 404, responda lo que responda el Módulo 2
@@ -75,7 +66,7 @@ export class CursadasService {
     const fuentes = new FuentesConError(this.logger);
     const delCurso = fuentes.de(notas, 'notas');
     return {
-      ...aCursadaDetalle(inscripcion, fuentes.de(finales, 'nota final')?.get(cursoId) ?? null),
+      ...aCursadaDetalle(inscripcion),
       asistencia: fuentes.de(asistencia, 'asistencia'),
       notas: delCurso?.notas.map(aNotaResumen) ?? null,
       promedio: delCurso?.promedio ?? null,

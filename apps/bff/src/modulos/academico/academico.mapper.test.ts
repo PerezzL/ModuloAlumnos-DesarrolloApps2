@@ -235,7 +235,22 @@ describe('mapper de Gestión Académica: inscripciones del alumno', () => {
       inicioPeriodo: '2025-08-11',
       estado: 'APROBADO',
       fecha: '2025-07-22',
+      notaFinal: 8,
     });
+  });
+
+  it('sin resultado cargado, la nota final queda null, no cero', () => {
+    expect(aInscripciones(datos).find((i) => i.estado === 'LIBRE')?.notaFinal).toBeNull();
+    expect(aInscripciones([{ ...datos[0], notaFinal: undefined }])[0]?.notaFinal).toBeNull();
+  });
+
+  it('la nota final con decimales (BigDecimal) pasa tal cual, como número o como texto', () => {
+    expect(aInscripciones([{ ...datos[0], notaFinal: 7.5 }])[0]?.notaFinal).toBe(7.5);
+    expect(aInscripciones([{ ...datos[0], notaFinal: '8.00' }])[0]?.notaFinal).toBe(8);
+  });
+
+  it('una nota final que no es un número es 502', () => {
+    es502(() => aInscripciones([{ ...datos[0], notaFinal: 'ocho' }]));
   });
 
   it('una inscripción a un curso en domingo no es error', () => {

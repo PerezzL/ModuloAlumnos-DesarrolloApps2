@@ -26,7 +26,7 @@ y pasos. El porqué de cada decisión está en [`arquitectura.md`](arquitectura.
 | — | Despliegue | Railway: el BFF y el front (nginx) como dos servicios. Login, refresh y logout se reenvían a CORE desde el nginx del front, por la cookie `SameSite=Lax` (ver [`integracion-real.md`](integracion-real.md), "Despliegue") |
 | — | Equipo | Sin reparto: el trabajo lo hace una persona con el agente. Sin revisores obligatorios ni protección de `main` |
 | 11 | Oferta sin `planId` | Si ni el token de CORE (`planIds`) ni Backoffice dan el plan, se usa el plan activo de la carrera en el Módulo 9. Si tampoco hay carrera, la oferta sale sin materias y con `filtradaPorPlan: false` (ver abajo) |
-| 12 | Módulo 2 | El `examId` es el `notaId`; un 404 del Módulo 2 para un curso que el Módulo 9 tiene cuenta como falla de `DOCENTE`; cada llamada falla por separado. Con el contrato confirmado (bloque `docente-contrato`): condición por asistencia contra el mínimo que informa el Módulo 2, sin faltas restantes; nota final desde sus actas; docente desde Backoffice; sin observaciones (ver [`integraciones.md`](integraciones.md)) |
+| 12 | Módulo 2 | El `examId` es el `notaId`; un 404 del Módulo 2 para un curso que el Módulo 9 tiene cuenta como falla de `DOCENTE`; cada llamada falla por separado. Con el contrato confirmado (bloque `docente-contrato`): condición por asistencia contra el mínimo que informa el Módulo 2, sin faltas restantes; nota final desde el Módulo 9, que la recibe del acta (acuerdo I-22, 02/12); docente desde Backoffice; sin observaciones (ver [`integraciones.md`](integraciones.md)) |
 
 Además: base de datos y Redis no se levantan hasta que haya algo que persistir.
 

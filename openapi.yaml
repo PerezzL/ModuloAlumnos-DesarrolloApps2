@@ -203,13 +203,12 @@ paths:
       description: >
         Devuelve las inscripciones del alumno con materia, cuatrimestre, nota final y situación.
         Incluye las cursadas en curso (`enCurso: true`), que enlazan al detalle de cursada.
-        Inscripciones y situación salen del Módulo 9; la nota final, de los resultados de
-        actas del Módulo 2. Si el Módulo 2 no responde, el historial sale igual con
-        `notaFinal` en null y `DOCENTE` en `fuentesConError`. Si falla el Módulo 9, es error.
-        Consulta en vivo; el portal no persiste el historial.
+        Todo sale del Módulo 9: inscripciones, situación y nota final (el resultado oficial de
+        la cursada, que el Módulo 2 le informa al cerrar el acta). Si falla el Módulo 9, es
+        error. Consulta en vivo; el portal no persiste el historial.
         Pantalla: Historial académico (4.4).
-      x-fuentes: [Módulo 9, Módulo 2]
-      x-estado-fuente: Módulo 9 publicado, sin confirmar por CORE; Módulo 2 confirmado
+      x-fuentes: [Módulo 9]
+      x-estado-fuente: Módulo 9 publicado, sin confirmar por CORE
       parameters:
         - name: periodoId
           in: query
@@ -249,9 +248,9 @@ paths:
       operationId: getCursada
       summary: Detalle de una cursada con asistencia y notas
       description: >
-        Situación de la materia (Módulo 9) más asistencia y notas del alumno en ese curso
-        (Módulo 2). Si el Módulo 2 no responde, se devuelve igual la cursada con `asistencia`
-        y `notas` en null y el motivo en `fuentesConError`.
+        Situación y nota final de la materia (Módulo 9) más asistencia y notas del alumno en
+        ese curso (Módulo 2). Si el Módulo 2 no responde, se devuelve igual la cursada con
+        `asistencia` y `notas` en null y el motivo en `fuentesConError`.
         Pantalla: Detalle de cursada (4.5). Es también el destino `/alumnos/cursos/{cursoId}`.
       x-fuentes: [Módulo 9, Módulo 2]
       x-estado-fuente: Módulo 9 publicado, sin confirmar por CORE; Módulo 2 confirmado
@@ -774,7 +773,9 @@ components:
         notaFinal:
           type: number
           nullable: true
-          description: Nota del acta final (Módulo 2). Null si no hay acta o el Módulo 2 no respondió.
+          description: >
+            Nota final oficial de la cursada (Módulo 9, que la recibe del acta del Módulo 2).
+            Null hasta que se carga el resultado.
         estado: { $ref: '#/components/schemas/EstadoCursada' }
         enCurso:
           type: boolean

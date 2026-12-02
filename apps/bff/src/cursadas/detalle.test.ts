@@ -11,6 +11,7 @@ const inscripcion = (cambios: Partial<InscripcionAlumno>): InscripcionAlumno => 
   asignatura: { id: 'a', nombre: 'a' },
   periodo: { id: 'p', nombre: 'p' },
   estado: 'CURSANDO',
+  notaFinal: null,
   ...cambios,
 });
 
