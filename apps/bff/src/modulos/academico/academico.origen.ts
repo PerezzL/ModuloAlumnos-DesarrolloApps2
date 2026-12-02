@@ -47,9 +47,9 @@ export const Periodos = z.array(Periodo);
 const AsignaturaRef = z.object({ id, codigo: z.string(), nombre: z.string() }).passthrough();
 
 /**
- * Horario de un curso: uno solo, con el día en inglés (`java.time.DayOfWeek`, domingo
- * incluido). Cursos viejos pueden traerlo en null. El día no se restringe acá: uno que el
- * mapper no conoce deja el curso sin horario en lugar de invalidar todos los cursos.
+ * Horario de un curso: uno solo, con el día en inglés. Cursos viejos pueden traerlo en null.
+ * El Módulo 9 solo admite de lunes a sábado, pero el día no se restringe acá: uno que el
+ * mapper no conoce deja el curso sin horario en lugar de descartarlo.
  */
 const camposHorario = {
   diaSemana: z.string().nullable().optional(),
@@ -70,9 +70,14 @@ const camposCurso = {
 
 /**
  * `GET /api/planificacion/cursos?periodoId=`. Trae solo `asignaturaId`: el nombre sale de las
- * asignaturas del plan. No filtra por plan.
+ * asignaturas del plan. No filtra por plan. La lista se valida solo como array y cada curso
+ * por separado (`Curso`): uno fuera de esquema se descarta sin invalidar al resto.
  */
-export const Cursos = z.array(z.object({ ...camposCurso, asignaturaId: id }).passthrough());
+export const Cursos = z.array(z.unknown());
+export const Curso = z.object({ ...camposCurso, asignaturaId: id }).passthrough();
+
+/** Lo mínimo de un curso para saber si se ofrece y nombrarlo en el log antes de validarlo. */
+export const CursoMinimo = z.object({ id: id.optional(), estado: z.unknown() }).passthrough();
 
 /** `GET /api/academica/planes/{planId}/asignaturas`: las materias del plan. */
 export const AsignaturasPlan = z.array(AsignaturaRef);

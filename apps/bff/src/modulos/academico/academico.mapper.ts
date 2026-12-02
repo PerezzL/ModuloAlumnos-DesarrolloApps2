@@ -18,6 +18,8 @@ import {
   AsignaturasPlan,
   Carreras,
   Correlatividades,
+  Curso,
+  CursoMinimo,
   Cursos,
   InscripcionCreada,
   InscripcionesAlumno,
@@ -74,7 +76,6 @@ const DIAS: Record<string, Horario['dia']> = {
   THURSDAY: 'JUEVES',
   FRIDAY: 'VIERNES',
   SATURDAY: 'SABADO',
-  SUNDAY: 'DOMINGO',
 };
 
 /** `HH:mm:ss` → `HH:MM`, como lo pide el contrato. */
@@ -100,12 +101,41 @@ function horarios(c: {
 }
 
 /** Las comisiones canceladas o terminadas no se ofrecen. */
-const SE_OFRECE = new Set(['PLANIFICADO', 'EN_CURSO']);
+const NO_SE_OFRECE = new Set(['FINALIZADO', 'CANCELADO']);
 
-export function aCursos(datos: unknown): CursoDelPeriodo[] {
-  return parsearOrigen('GESTION_ACADEMICA', Cursos, datos)
-    .filter((c) => SE_OFRECE.has(c.estado))
-    .map((c) => ({
+/** Un curso que no cumple el esquema: no se ofrece y el adaptador lo loguea. */
+export interface CursoDescartado {
+  cursoId: string | null;
+  motivo: string;
+}
+
+/**
+ * Cursos del período → comisiones que se ofrecen. Cada curso se valida por separado: uno
+ * fuera de esquema se descarta (y se avisa con `alDescartar`) en lugar de responder 502 por
+ * todo el período. Los cancelados y finalizados se excluyen antes de validarlos, porque no
+ * se ofrecen. Solo es 502 si la respuesta no es una lista.
+ */
+export function aCursos(
+  datos: unknown,
+  alDescartar: (d: CursoDescartado) => void = () => {},
+): CursoDelPeriodo[] {
+  const ofrecidos: CursoDelPeriodo[] = [];
+  for (const crudo of parsearOrigen('GESTION_ACADEMICA', Cursos, datos)) {
+    const minimo = CursoMinimo.safeParse(crudo);
+    const estado = minimo.success ? minimo.data.estado : undefined;
+    if (typeof estado === 'string' && NO_SE_OFRECE.has(estado)) continue;
+
+    const curso = Curso.safeParse(crudo);
+    if (!curso.success) {
+      const problema = curso.error.issues[0];
+      alDescartar({
+        cursoId: minimo.success && minimo.data.id !== undefined ? idOpaco(minimo.data.id) : null,
+        motivo: `${problema?.path.join('.') || '(raíz)'}: ${problema?.message ?? ''}`,
+      });
+      continue;
+    }
+    const c = curso.data;
+    ofrecidos.push({
       cursoId: idOpaco(c.id),
       asignaturaId: idOpaco(c.asignaturaId),
       nombre: c.codigo,
@@ -113,7 +143,9 @@ export function aCursos(datos: unknown): CursoDelPeriodo[] {
       horarios: horarios(c),
       cupoMaximo: c.cupoMaximo,
       inscriptosActivos: c.inscriptosActivos,
-    }));
+    });
+  }
+  return ofrecidos;
 }
 
 export function aAsignaturasPlan(datos: unknown): Asignatura[] {

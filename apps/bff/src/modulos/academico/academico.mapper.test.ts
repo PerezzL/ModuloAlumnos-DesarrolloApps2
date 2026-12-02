@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fixture } from '../../../test/fixtures';
 import { ProblemaError } from '../../comun/problema';
 import {
@@ -135,16 +135,9 @@ describe('mapper de Gestión Académica: cursos y materias del plan', () => {
     expect(c!.horarios).toEqual([{ dia: 'SABADO', desde: '09:00', hasta: '13:00', aula: null }]);
   });
 
-  it('un curso en domingo sale con su horario', () => {
-    const [c] = aCursos([
-      curso({ diaSemana: 'SUNDAY', horaInicio: '09:00:00', horaFin: '13:00:00' }),
-    ]);
-    expect(c!.horarios).toEqual([{ dia: 'DOMINGO', desde: '09:00', hasta: '13:00', aula: null }]);
-  });
-
-  it('un día desconocido deja ese curso sin horario y no tumba al resto', () => {
+  it('un día fuera de lunes a sábado deja ese curso sin horario y no tumba al resto', () => {
     const resultado = aCursos([
-      curso({ id: 1, diaSemana: 'LUNDI', horaInicio: '09:00:00', horaFin: '13:00:00' }),
+      curso({ id: 1, diaSemana: 'SUNDAY', horaInicio: '09:00:00', horaFin: '13:00:00' }),
       curso({ id: 2, diaSemana: 'MONDAY', horaInicio: '09:00:00', horaFin: '13:00:00' }),
     ]);
     expect(resultado.map((c) => c.horarios.length)).toEqual([0, 1]);
@@ -157,8 +150,41 @@ describe('mapper de Gestión Académica: cursos y materias del plan', () => {
     expect(aCursos([curso({ estado: 'EN_CURSO' })])).toHaveLength(1);
   });
 
-  it('un estado desconocido es 502', () => {
-    es502(() => aCursos([curso({ estado: 'SUSPENDIDO' })]));
+  it('un curso fuera de esquema se descarta y se avisa; el resto se ofrece', () => {
+    const descartados: unknown[] = [];
+    const resultado = aCursos(
+      [
+        curso({ id: 1, estado: 'SUSPENDIDO' }),
+        curso({ id: 2, cupoMaximo: null }),
+        { codigo: 'sin id' },
+        curso({ id: 3 }),
+      ],
+      (d) => descartados.push(d),
+    );
+    expect(resultado.map((c) => c.cursoId)).toEqual(['3']);
+    expect(descartados).toEqual([
+      { cursoId: '1', motivo: expect.stringContaining('estado') },
+      { cursoId: '2', motivo: expect.stringContaining('cupoMaximo') },
+      { cursoId: null, motivo: expect.any(String) },
+    ]);
+  });
+
+  it('un curso cancelado o finalizado no se valida: con datos fuera de esquema no se avisa', () => {
+    const alDescartar = vi.fn();
+    const resultado = aCursos(
+      [
+        curso({ id: 1, estado: 'CANCELADO', cupoMaximo: null, diaSemana: 42 }),
+        curso({ id: 2, estado: 'FINALIZADO', codigo: null }),
+        curso({ id: 3 }),
+      ],
+      alDescartar,
+    );
+    expect(resultado.map((c) => c.cursoId)).toEqual(['3']);
+    expect(alDescartar).not.toHaveBeenCalled();
+  });
+
+  it('si la respuesta no es una lista, es 502', () => {
+    es502(() => aCursos({ cursos: [] }));
   });
 
   it('ids numéricos se tratan como strings opacos', () => {

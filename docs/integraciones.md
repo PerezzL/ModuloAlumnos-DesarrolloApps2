@@ -508,9 +508,11 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
   `modalidad`, `turno`, un solo horario (`diaSemana` en inglés, `horaInicio`/`horaFin`
   `HH:MM:SS`, `aulaId`), `estado` (`PLANIFICADO`, `EN_CURSO`, `FINALIZADO`, `CANCELADO`),
   `cupoMaximo`, `inscriptosActivos`, `fechaInicio`, `fechaFin`. Cursos viejos pueden traer
-  el horario en null. `diaSemana` es un `java.time.DayOfWeek` sin restricción: puede venir
-  `SUNDAY` (se muestra como `DOMINGO`). Un día que no se conoce deja el curso sin horario
-  en lugar de invalidar la respuesta (revisión de G8, 02/12). El pedido a CORE agrega `sedeNombre` y `aulaNombre` (puede ser null), y
+  el horario en null. `diaSemana` va de `MONDAY` a `SATURDAY`: desde el 02/12 el Módulo 9
+  rechaza `SUNDAY` y su base tiene un `CHECK` (I-21). Igual, un día que no se conoce deja el
+  curso sin horario. Cada curso se valida por separado (pedido de G9, S-2): los `CANCELADO`
+  y `FINALIZADO` se excluyen sin validarlos, y uno que no cumple el esquema se descarta y se
+  loguea; la oferta responde 200 con el resto. Solo es 502 si la respuesta no es una lista. El pedido a CORE agrega `sedeNombre` y `aulaNombre` (puede ser null), y
   detalla los valores de `turno` (`MAÑANA`, `TARDE`, `NOCHE`). `sedeId` va a ser el `siteId` de Backoffice; las
   sedes y aulas del Módulo 9 son un mock local que no se expone.
 - Correlatividades: el GET devuelve

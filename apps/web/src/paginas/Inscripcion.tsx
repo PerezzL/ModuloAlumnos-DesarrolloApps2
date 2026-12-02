@@ -231,7 +231,6 @@ const DIAS: Record<NonNullable<Comision['horarios']>[number]['dia'], string> = {
   JUEVES: 'Jueves',
   VIERNES: 'Viernes',
   SABADO: 'Sábado',
-  DOMINGO: 'Domingo',
 };
 
 function ComisionFila({ comision, accion }: { comision: Comision; accion: React.ReactNode }) {
