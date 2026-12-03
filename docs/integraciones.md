@@ -155,7 +155,8 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
 
 ## Módulo 2 — Docente
 
-OpenAPI de `teacher-service` y respuestas a nuestras consultas (noviembre 2026).
+OpenAPI de `teacher-service`, respuestas a nuestras consultas (noviembre 2026) y resumen de
+alineación que publicó el Módulo 2 (diciembre 2026).
 
 | Tema | Estado |
 | --- | --- |
@@ -168,7 +169,7 @@ OpenAPI de `teacher-service` y respuestas a nuestras consultas (noviembre 2026).
 | `gradedBy` | Confirmado: UUID del docente, el mismo de Backoffice |
 | Notificación `TEACHER_EXAM_RESULT_PUBLISHED` | Confirmado |
 | Ruta del `actionUrl` de esa notificación | Provisoria; esperan que les digamos cuál |
-| Acceso con el token del alumno | Pendiente; lo vemos con CORE |
+| Acceso con el token del alumno | Confirmado (03/12): las rutas `/students/...` aceptan el token del propio alumno o el de servicio. `GET /courses/{courseId}/results` es solo con token de servicio; no la usamos |
 
 - **Asistencia:** `threshold` es el porcentaje mínimo para quedar `REGULAR` (hoy 75).
   Porcentaje = (presentes + justificadas) / clases registradas × 100, sin redondear; la falta
@@ -182,10 +183,14 @@ OpenAPI de `teacher-service` y respuestas a nuestras consultas (noviembre 2026).
 - **Nota final:** el Módulo 2 es dueño del acta y, al cerrarla, le informa cada resultado al
   Módulo 9, que es la fuente única de la nota final (acuerdo I-22, 02/12). El detalle del acta
   sigue en `/results` (`grade`, `result`, `actaType`,
-  `actaNumber`, `resultDate`…). El evento `teacher.course-result-published.v1` va solo para
-  APROBADO o DESAPROBADO y no genera notificación al alumno.
-- **Eventos:** `teacher.grade-published.v1` (por carga, solo notas nuevas o modificadas) y
-  `teacher.course-result-published.v1`. No los consumimos: no tenemos broker.
+  `actaNumber`, `resultDate`…). El Módulo 2 no publica el resultado de cursada: lo publica el
+  Módulo 9 (`academic.course-result.published.v1`) y no genera notificación al alumno.
+- **Eventos** (bus de CORE, `source=teacher`, uno por alumno):
+  `teacher.exam-result.published.v1` (`studentId`, `courseId`, `subjectId`, `examId`, `grade`,
+  `result`, `publishedAt`; con este evento CORE arma `TEACHER_EXAM_RESULT_PUBLISHED`) y
+  `teacher.attendance.recorded.v1` (`studentId`, `courseId`, `classDate`, `present`). Tienen
+  listos `teacher.exam-created.v1`, `teacher.acta-generated.v1` y `teacher.acta-annulled.v1`,
+  pero no los publican hasta que CORE los catalogue. No consumimos ninguno: no tenemos broker.
 
 Fixtures confirmadas: `teacher/attendance.json` y `teacher/grades.json` (por curso) y
 `teacher/results.json` (por alumno). Sus `courseId` son enteros y coinciden con los cursos de
