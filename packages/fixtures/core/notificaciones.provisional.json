@@ -31,7 +31,7 @@
     "type": "EVENT_REMINDER",
     "title": "Se acerca tu evento",
     "message": "Jornada de Desarrollo de Software — 12 de octubre, 18:00",
-    "actionUrl": "/eventos/65a783d1-d407-442d-8d09-a6d2abfe9321",
+    "actionUrl": "https://uadenet-eventos-web.vercel.app/eventos/65a783d1-d407-442d-8d09-a6d2abfe9321",
     "sourceModule": "events",
     "sourceReference": "event/65a783d1-d407-442d-8d09-a6d2abfe9321/reminder/9d",
     "createdAt": "2026-10-03T21:00:00.000Z",

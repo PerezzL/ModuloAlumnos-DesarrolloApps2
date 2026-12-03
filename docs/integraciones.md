@@ -369,12 +369,11 @@ Cómo lo usa el BFF (`GET /compras` y `GET /compras/{orderId}`, adaptador en
 | --- | --- |
 | `GET /api/v1/eventos?desde=&hasta=` | Confirmado |
 | `GET /api/v1/eventos/{id}` | Confirmado |
-| Recordatorio `evento.recordatorio` | Confirmado |
+| Recordatorio `evento.recordatorio` | Confirmado. Desde el 03/12 sale solo como evento `evento.recordatorio.v1` (`POST /internal/v1/events`), con el link en `data.url` |
 | Si `hasta` es inclusivo cuando se envía solo la fecha | Pendiente |
-| Nombre del evento en el catálogo de CORE (`events.reminder.requested.v1`) | Pendiente |
-| `actionUrl` de sus notificaciones: `{FRONTEND_BASE_URL}/eventos/{id}`, absoluta | Visto en su código (G8, 02/12) |
-| Tipos `EVENT_RESCHEDULED` y `EVENT_CANCELLED` | Visto en su código (G8, 02/12) |
-| Origen de su front en producción (valor de `VITE_EVENTOS_URL`) | Pendiente |
+| Link de sus avisos: `https://uadenet-eventos-web.vercel.app/eventos/{id}`, siempre absoluto | Confirmado (03/12) |
+| Tipos `EVENT_RESCHEDULED` y `EVENT_CANCELLED`, como notificación con el link en `actionUrl` | Confirmado (03/12) |
+| Que CORE convierta `evento.recordatorio.v1` en `EVENT_REMINDER` con `actionUrl` = `data.url` | Pendiente con CORE |
 
 Listado:
 
@@ -400,19 +399,22 @@ los eventos con `yaInscripto` y convierte las fechas a `-03:00`.
 Recordatorio: `tipo`, `usuarioId` (el mismo id del JWT de CORE), `eventoId`, `titulo`,
 `fechaInicio`, `locacion` (texto ya armado, por ejemplo "Aula Magna — Monserrat") y `url`.
 
-Notificaciones (prueba de integración de G8 del 01 y 02/12, leyendo el código de los dos repos):
+Notificaciones (aviso de G8 del 02/12, confirmado por el Módulo 6 el 03/12):
 
-- El Módulo 6 manda el recordatorio y los avisos de evento reprogramado y cancelado
-  (`EVENT_REMINDER`, `EVENT_RESCHEDULED`, `EVENT_CANCELLED`) con un `actionUrl` absoluto
-  `{FRONTEND_BASE_URL}/eventos/{id}`, que es la ruta real de su front. El catálogo de CORE usa
-  `/events/{id}` de ejemplo, pero esa ruta no existe en su front. Si pasan a publicar
-  `events.reminder.requested.v1`, CORE copia `detailsUrl` tal cual como `actionUrl`.
-- `destino.ts` acepta las dos rutas, relativas o absolutas dentro de `VITE_EVENTOS_URL`, para los
-  tres tipos. Una URL absoluta navega solo si su origen es exactamente el de `VITE_EVENTOS_URL`.
-- Pendiente con el Módulo 6: qué origen usa su front en producción. El default de su
-  configuración cambió entre commits (`https://uadenet-eventos-web.vercel.app` y
-  `https://uadenet-eventos.vercel.app` en `main`). Mientras no se configure `VITE_EVENTOS_URL`
-  con ese origen, las notificaciones de eventos no navegan.
+- Origen de su front en producción: `https://uadenet-eventos-web.vercel.app`. Es el valor de `VITE_EVENTOS_URL`. El detalle de
+  un evento es `/eventos/{id}` con el UUID del evento. El catálogo de CORE usa `/events/{id}`
+  de ejemplo, pero esa ruta no existe en su front.
+- Reprogramado y cancelado llegan como notificación (`EVENT_RESCHEDULED`, `EVENT_CANCELLED`)
+  con el link absoluto en `actionUrl`.
+- El recordatorio ya no llega como notificación directa: lo publican como evento
+  `evento.recordatorio.v1` con el link en `data.url`, y CORE tiene que derivar el
+  `EVENT_REMINDER`. G8 vio que el worker de CORE arma el `actionUrl` con `data.detailsUrl`
+  (el campo de `events.reminder.requested.v1`), que el Módulo 6 no manda. Si CORE no toma
+  `data.url`, el recordatorio llega sin link y no navega. Es un tema entre CORE y el Módulo 6:
+  el portal no cambia.
+- `destino.ts` acepta `/eventos/{id}` y `/events/{id}`, relativos o absolutos dentro de
+  `VITE_EVENTOS_URL`, para los tres tipos. Una URL absoluta navega solo si su origen es
+  exactamente el de `VITE_EVENTOS_URL`.
 
 ## Módulo 8 — Backoffice
 

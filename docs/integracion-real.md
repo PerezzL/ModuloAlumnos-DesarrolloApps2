@@ -42,7 +42,7 @@ Ninguna URL está en el código: pasar a CORE real es cambiar estas variables.
 | `VITE_GATEWAY_URL` | Front | `http://localhost:4000` | `https://core-api-production-e458.up.railway.app` |
 | `VITE_NOTIFICATIONS_URL` | Front | `http://localhost:4000/notifications` | `https://core-api-production-e458.up.railway.app/notifications` (supuesto) |
 | `VITE_BIBLIOTECA_URL` | Front | `https://asignia.app/uade-net` | Portal de Biblioteca (Módulo 3) |
-| `VITE_EVENTOS_URL` | Front | `https://eventos.uadenet.example` | Portal de Eventos (Módulo 6) |
+| `VITE_EVENTOS_URL` | Front | `https://uadenet-eventos-web.vercel.app` | `https://uadenet-eventos-web.vercel.app` (confirmado por el Módulo 6) |
 | `VITE_AUTH_PROXY` | Front | `false` | `true`: login, refresh y logout por el reenvío del nginx (ver "Despliegue") |
 | `CORE_URL` | nginx del front | `http://localhost:4000` (no se usa) | `https://core-api-production-e458.up.railway.app`, sin `/` final |
 
@@ -208,8 +208,8 @@ El módulo de mentira de cada uno está en `apps/core-falso/src/modulos/`.
 
 | | |
 | --- | --- |
-| Falta confirmar | Si `hasta` es inclusivo con solo la fecha; nombre del recordatorio en el catálogo de CORE; origen de su front en producción |
-| Configuración | `VITE_EVENTOS_URL` tiene que ser exactamente el origen de su front: sus notificaciones traen un `actionUrl` absoluto `{FRONTEND_BASE_URL}/eventos/{id}` y otro origen no navega |
+| Falta confirmar | Si `hasta` es inclusivo con solo la fecha; que CORE derive el `EVENT_REMINDER` de `evento.recordatorio.v1` tomando el link de `data.url` |
+| Configuración | `VITE_EVENTOS_URL` = `https://uadenet-eventos-web.vercel.app`, exactamente: sus avisos traen el link absoluto `https://uadenet-eventos-web.vercel.app/eventos/{id}` y otro origen no navega |
 | Front | `apps/web/src/notificaciones/destino.ts` acepta `/eventos/{id}` y `/events/{id}` para `EVENT_REMINDER`, `EVENT_RESCHEDULED` y `EVENT_CANCELLED`; si el catálogo deja de usar `/events/`, se puede quitar |
 | Fixtures | `packages/fixtures/events/eventos.json` (ya confirmada) |
 | Adaptador | `apps/bff/src/modulos/eventos/eventos.adapter.ts` pide hasta el día siguiente para cubrir los dos casos; si `hasta` es inclusivo, se puede simplificar |
@@ -278,7 +278,7 @@ nuevos).
 | `VITE_GATEWAY_URL` | `https://core-api-production-e458.up.railway.app` |
 | `VITE_NOTIFICATIONS_URL` | `https://core-api-production-e458.up.railway.app/notifications` |
 | `VITE_BIBLIOTECA_URL` | `https://asignia.app/uade-net` |
-| `VITE_EVENTOS_URL` | Portal de Eventos (Módulo 6) |
+| `VITE_EVENTOS_URL` | `https://uadenet-eventos-web.vercel.app` |
 | `VITE_AUTH_PROXY` | `true` |
 | `PORT` | `8080` |
 | `CORE_URL` | `https://core-api-production-e458.up.railway.app` (sin `/` final: nginx recortaría la ruta) |
