@@ -17,7 +17,7 @@ async function abrirPanel(ruta = '/') {
 
 const nueva = {
   id: 'n-nueva',
-  type: 'TEACHER_EXAM_RESULT_PUBLISHED',
+  type: 'EXAM_RESULT_PUBLISHED',
   title: 'Se publicó tu nota de Física I',
   message: '2do parcial: 9 (aprobado)',
   actionUrl: '/student/courses/curso-fis1/exams/exam-p2',

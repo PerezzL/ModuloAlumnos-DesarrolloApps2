@@ -21,7 +21,7 @@ const Volver = ({ cursoId }: { cursoId: string }) => (
 
 /**
  * Detalle de la nota de un examen (4.7). Se llega desde la notificación
- * `TEACHER_EXAM_RESULT_PUBLISHED` o desde las notas del detalle de cursada. El docente se
+ * `EXAM_RESULT_PUBLISHED` o desde las notas del detalle de cursada. El docente se
  * muestra solo si viene.
  */
 export function NotaDetalle() {

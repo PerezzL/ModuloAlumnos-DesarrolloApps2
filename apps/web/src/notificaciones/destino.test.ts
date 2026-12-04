@@ -5,10 +5,12 @@ const portales = { biblioteca: 'https://biblioteca.test', eventos: 'https://even
 
 describe('traducción de actionUrl', () => {
   it.each([
-    ['provisoria del Módulo 2', '/student/courses/curso-bd1/exams/101'],
-    ['propuesta por nosotros', '/cursadas/curso-bd1/notas/101'],
-  ])('nota de examen, ruta %s → pantalla propia del detalle de la nota', (_caso, url) => {
-    expect(destinoDe('TEACHER_EXAM_RESULT_PUBLISHED', url, portales)).toEqual({
+    ['EXAM_RESULT_PUBLISHED', '/student/courses/curso-bd1/exams/101'],
+    ['EXAM_RESULT_PUBLISHED', '/cursadas/curso-bd1/notas/101'],
+    ['TEACHER_EXAM_RESULT_PUBLISHED', '/student/courses/curso-bd1/exams/101'],
+    ['TEACHER_EXAM_RESULT_PUBLISHED', '/cursadas/curso-bd1/notas/101'],
+  ])('nota de examen, %s %s → pantalla propia del detalle de la nota', (tipo, url) => {
+    expect(destinoDe(tipo, url, portales)).toEqual({
       tipo: 'interno',
       ruta: '/cursadas/curso-bd1/notas/101',
     });
@@ -73,7 +75,7 @@ describe('traducción de actionUrl', () => {
     ['formato desconocido', 'TEACHER_EXAM_RESULT_PUBLISHED', '/teacher/exams/123'],
     ['formato anterior', 'TEACHER_EXAM_RESULT_PUBLISHED', '/teacher/courses/c/exams/1'],
     ['path traversal', 'TEACHER_EXAM_RESULT_PUBLISHED', '/student/courses/../exams/x'],
-    ['tipo anterior', 'EXAM_RESULT_PUBLISHED', '/student/courses/c/exams/1'],
+    ['ruta anterior de CORE (sin curso)', 'EXAM_RESULT_PUBLISHED', '/student/subjects/s/results/1'],
     ['tipo desconocido', 'NUEVO_TIPO', '/events/ev-1'],
     ['falta al comedor (sin portal de Comedor)', 'DINING_NO_SHOW', '/dining/reservations/r-1'],
     ['ruta de otro tipo', 'LIBRARY_PENALTY_APPLIED', '/events/ev-1'],

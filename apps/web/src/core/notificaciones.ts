@@ -15,6 +15,7 @@ import { pedirCore } from './http';
  */
 
 export type TipoConocido =
+  | 'EXAM_RESULT_PUBLISHED'
   | 'TEACHER_EXAM_RESULT_PUBLISHED'
   | 'LIBRARY_PENALTY_APPLIED'
   | 'EVENT_REMINDER'

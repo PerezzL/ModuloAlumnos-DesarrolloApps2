@@ -261,7 +261,7 @@ para que el portal no reciba los datos del resto de la comisión.
 2. Con el portal a la vista, **disparar una nota** desde la terminal:
 
    ```bash
-   curl -X POST localhost:4000/__falso/notificaciones -H 'content-type: application/json' -d '{"tipo":"TEACHER_EXAM_RESULT_PUBLISHED"}'
+   curl -X POST localhost:4000/__falso/notificaciones -H 'content-type: application/json' -d '{"tipo":"EXAM_RESULT_PUBLISHED"}'
    ```
 
    Llega **sin recargar**: sube el contador y aparece el aviso.

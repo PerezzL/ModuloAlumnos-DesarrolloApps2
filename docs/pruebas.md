@@ -80,10 +80,10 @@ Inscripción hay un botón que hace lo mismo, visible solo con `npm run dev`.
 ### Notificaciones a demanda
 
 ```bash
-curl -X POST localhost:4000/__falso/notificaciones -H 'content-type: application/json' -d '{"tipo":"TEACHER_EXAM_RESULT_PUBLISHED"}'
+curl -X POST localhost:4000/__falso/notificaciones -H 'content-type: application/json' -d '{"tipo":"EXAM_RESULT_PUBLISHED"}'
 ```
 
-Tipos: `TEACHER_EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`. Sin `email` va
+Tipos: `EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`. Sin `email` va
 a `v.moreno`; con `"email": "j.perez@uade.edu.ar"` va a otro alumno. Se guarda y se emite
 por el socket, como hace CORE.
 

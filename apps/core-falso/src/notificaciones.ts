@@ -8,7 +8,7 @@ import { enviarProblema } from './problema.js';
 import type { Tokens } from './tokens.js';
 
 export const TIPOS_NOTIFICACION = [
-  'TEACHER_EXAM_RESULT_PUBLISHED',
+  'EXAM_RESULT_PUBLISHED',
   'LIBRARY_PENALTY_APPLIED',
   'EVENT_REMINDER',
 ] as const;
@@ -80,11 +80,11 @@ export class Notificaciones {
 export function ejemplo(tipo: TipoNotificacion) {
   const ref = randomUUID();
   const ejemplos: Record<TipoNotificacion, DatosNotificacion> = {
-    TEACHER_EXAM_RESULT_PUBLISHED: {
+    EXAM_RESULT_PUBLISHED: {
       type: tipo,
       title: 'Se publicó tu nota de Desarrollo de Aplicaciones I',
       message: 'Recuperatorio Parcial 1: 8 (aprobado)',
-      // actionUrl provisorio del Módulo 2: nos pidieron la ruta y la ajustan
+      // CORE lo arma desde teacher.exam-result.published.v1 (confirmado por CORE, 04/12)
       actionUrl: '/student/courses/1006/exams/202',
       sourceModule: 'teacher',
       sourceReference: `exam-result/${ref}`,

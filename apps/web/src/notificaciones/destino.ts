@@ -4,9 +4,10 @@ import { config } from '@/config';
  * Traducción de `actionUrl` a destino. ÚNICO lugar del front que conoce el formato del
  * `actionUrl` de cada módulo (pendiente con los módulos 2 y 3: docs/integraciones.md).
  *
- * - `TEACHER_EXAM_RESULT_PUBLISHED`: `/student/courses/{cursoId}/exams/{notaId}` (provisorio
- *   del Módulo 2) o `/cursadas/{cursoId}/notas/{notaId}` (la ruta que les propusimos) →
- *   pantalla propia del detalle de la nota. Cuando confirmen, queda una sola.
+ * - `EXAM_RESULT_PUBLISHED` (lo arma CORE desde `teacher.exam-result.published.v1`, confirmado)
+ *   y `TEACHER_EXAM_RESULT_PUBLISHED` (el aviso directo anterior del Módulo 2):
+ *   `/student/courses/{cursoId}/exams/{notaId}` o `/cursadas/{cursoId}/notas/{notaId}` →
+ *   pantalla propia del detalle de la nota.
  * - `LIBRARY_PENALTY_APPLIED`: `/prestamos/{loanId}` (detalle del préstamo, confirmado por el
  *   Módulo 3) → portal de Biblioteca.
  * - `EVENT_REMINDER`, `EVENT_RESCHEDULED`, `EVENT_CANCELLED`: `/eventos/{eventoId}` (la ruta real
@@ -69,6 +70,7 @@ export function destinoDe(
   if (!actionUrl) return null;
 
   switch (tipo) {
+    case 'EXAM_RESULT_PUBLISHED':
     case 'TEACHER_EXAM_RESULT_PUBLISHED': {
       const [, cursoId, notaId] = EXAMEN.map((r) => r.exec(actionUrl)).find(Boolean) ?? [];
       return cursoId && notaId
