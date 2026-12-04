@@ -169,7 +169,7 @@ El módulo de mentira de cada uno está en `apps/core-falso/src/modulos/`.
 | Confirmado | Aviso de nota: `EXAM_RESULT_PUBLISHED`, armado por CORE con `actionUrl` `/student/courses/{courseId}/exams/{examId}` (04/12). Acceso con el token del alumno (03/12) |
 | Fixtures | `packages/fixtures/teacher/attendance.json`, `grades.json` (confirmadas; los `courseId` siguen los de las fixtures académicas). `results.json` solo lo sirve el CORE falso: el BFF ya no lee `/results` |
 | Adaptador | `apps/bff/src/modulos/docente/`. Lo usa `apps/bff/src/cursadas/` (historial, detalle de cursada y de nota) |
-| Front | `apps/web/src/notificaciones/destino.ts` (único lugar que conoce el `actionUrl`; `TEACHER_EXAM_RESULT_PUBLISHED` y `/cursadas/...` quedan solo por avisos viejos); `apps/web/src/cursadas/IndicadorCondicion.tsx` (margen de la alerta) |
+| Front | `apps/web/src/notificaciones/destino.ts` (único lugar que conoce el `actionUrl`; `TEACHER_EXAM_RESULT_PUBLISHED` y `/cursadas/...` quedan solo como respaldo); `apps/web/src/cursadas/IndicadorCondicion.tsx` (margen de la alerta) |
 | Contrato | `Asistencia`, `NotaResumen`, `NotaDetalle`: confirmados |
 | Decisiones | **12**: el `examId` es el `notaId`; un 404 del Módulo 2 cuenta como falla de `DOCENTE`; cada llamada falla por separado; la nota final sale del Módulo 9 (acuerdo I-22, 02/12; antes salía de `/results` del Módulo 2); el nombre del docente sale de Backoffice con `gradedBy` |
 | Pruebas y demo | [`pruebas.md`](pruebas.md) "Detalle de cursada y de nota"; [`demo-guide.md`](demo-guide.md) pasos 6 y 7 |

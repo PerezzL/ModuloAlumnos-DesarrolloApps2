@@ -139,11 +139,12 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
   desde `teacher.exam-result.published.v1` con `actionUrl`
   `/student/courses/{courseId}/exams/{examId}` (confirmado por CORE el 04/12, a pedido nuestro:
   antes salía `/student/subjects/{subjectId}/results/{examId}`, que no trae el curso). Es el
-  único aviso de nota: el Módulo 2 deja el aviso directo `TEACHER_EXAM_RESULT_PUBLISHED` para que
-  no salgan dos (en su rama `fix/integracion-trello`, sin mergear al 02/12; revisión de G8). `destino.ts` todavía acepta ese tipo y la ruta
-  `/cursadas/{courseId}/notas/{examId}`, por los avisos ya creados. El `examId` es el `notaId`
-  de nuestro contrato (confirmado), así que el listado de notas y la notificación llevan a la
-  misma pantalla.
+  único aviso de nota: el Módulo 2 ya no crea el aviso directo `TEACHER_EXAM_RESULT_PUBLISHED`,
+  así que no salen dos (confirmado por el Módulo 2, en su `main` desde su PR #3). `destino.ts`
+  todavía acepta ese tipo y la ruta `/cursadas/{courseId}/notas/{examId}` como respaldo, por si
+  quedó algún aviso de pruebas (en el CORE real no se llegó a crear ninguno: daban 403). El
+  `examId` es el `notaId` de nuestro contrato (confirmado), así que el listado de notas y la
+  notificación llevan a la misma pantalla.
 - `LIBRARY_PENALTY_APPLIED` → detalle del préstamo en el portal de Biblioteca
   (`/prestamos/{loanId}` sobre `VITE_BIBLIOTECA_URL`, confirmado por el Módulo 3).
 - `EVENT_REMINDER`, `EVENT_RESCHEDULED` y `EVENT_CANCELLED` → detalle del evento en el portal
@@ -171,7 +172,7 @@ alineación que publicó el Módulo 2 (diciembre 2026).
 | Condición por asistencia | Confirmado: la calculan ellos con `threshold` |
 | Catálogo de tipos de examen (`category`) | Confirmado; puede crecer |
 | `gradedBy` | Confirmado: UUID del docente, el mismo de Backoffice |
-| Aviso de nota publicada | Confirmado (04/12): lo arma CORE desde el evento (`EXAM_RESULT_PUBLISHED`); el Módulo 2 deja de crear `TEACHER_EXAM_RESULT_PUBLISHED` (sin mergear al 02/12) |
+| Aviso de nota publicada | Confirmado (04/12): lo arma CORE desde el evento (`EXAM_RESULT_PUBLISHED`); el Módulo 2 ya no crea `TEACHER_EXAM_RESULT_PUBLISHED` (en su `main`, PR #3) |
 | Ruta del `actionUrl` de ese aviso | Confirmada (04/12): `/student/courses/{courseId}/exams/{examId}`, la arma CORE |
 | Acceso con el token del alumno | Confirmado (03/12): las rutas `/students/...` aceptan el token del propio alumno o el de servicio. `GET /courses/{courseId}/results` es solo con token de servicio; no la usamos |
 
