@@ -334,7 +334,7 @@ socket.on("notification.created", (n) => {
 - La notificación se persiste antes de emitirse. Al conectar o reconectar hay que pedir
   `GET /api/v1/notifications`.
 - Payload: `id`, `type`, `title`, `message`, `actionUrl`, `read`, `timestamp`.
-- Tipos: `TEACHER_EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`.
+- Tipos: `EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`.
 - Al hacer clic, el frontend navega según `actionUrl`.
 - REST: `GET /api/v1/notifications` (paginado), `GET /api/v1/notifications/unread-count`,
   `PATCH /api/v1/notifications/{id}`, `POST /api/v1/notifications/read-all`.

@@ -189,7 +189,7 @@ const notificacionesIniciales = (): NotificacionCore[] => [
   },
   {
     id: 'n-nota',
-    type: 'TEACHER_EXAM_RESULT_PUBLISHED',
+    type: 'EXAM_RESULT_PUBLISHED',
     title: 'Se publicó tu nota de Bases de Datos I',
     message: '1er parcial: 7 (aprobado)',
     actionUrl: '/student/courses/curso-bd1/exams/exam-p1',

@@ -65,7 +65,7 @@ Agregada por la corrección del profesor: la asistencia está ligada al estado d
 ## 4.6 Centro de notificaciones
 
 - Panel o dropdown con listado, leídas / no leídas.
-- Variante visual por `type`: `TEACHER_EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`,
+- Variante visual por `type`: `EXAM_RESULT_PUBLISHED` (y el anterior `TEACHER_EXAM_RESULT_PUBLISHED`), `LIBRARY_PENALTY_APPLIED`, `EVENT_REMINDER`,
   `EVENT_RESCHEDULED` y `EVENT_CANCELLED`. Un tipo desconocido usa la variante genérica.
 - Acceso desde la campana del header, en todas las pantallas.
 - Un único componente con variantes según `type`.

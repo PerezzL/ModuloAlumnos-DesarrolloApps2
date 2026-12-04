@@ -8,13 +8,16 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+const NOTA = {
+  etiqueta: 'Nota publicada',
+  icono: GraduationCap,
+  clases: 'bg-examen/10 text-examen',
+};
+
 /** Variante visual por `type`. Un tipo que no conocemos usa la genérica. */
 const VARIANTES: Record<string, { etiqueta: string; icono: LucideIcon; clases: string }> = {
-  TEACHER_EXAM_RESULT_PUBLISHED: {
-    etiqueta: 'Nota publicada',
-    icono: GraduationCap,
-    clases: 'bg-examen/10 text-examen',
-  },
+  EXAM_RESULT_PUBLISHED: NOTA,
+  TEACHER_EXAM_RESULT_PUBLISHED: NOTA,
   LIBRARY_PENALTY_APPLIED: {
     etiqueta: 'Sanción de biblioteca',
     icono: BookX,

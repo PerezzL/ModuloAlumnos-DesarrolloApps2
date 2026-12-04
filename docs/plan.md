@@ -130,8 +130,8 @@ Cada paso termina con algo que se puede correr y verificar.
 Aplicadas (T03): ítem de comedor con `todoElDia: true` y sin hora; `GET /calendario` devuelve
 400 `RANGO_INVALIDO` si el rango supera 62 días; `asistencia` nullable válido en OpenAPI 3.0.
 
-Pendiente para el front: el Módulo 2 espera que le digamos la ruta del `actionUrl` de la nota
-(propuesta: `/cursadas/{courseId}/notas/{examId}`); hasta entonces `destino.ts` acepta las dos.
+Ruta del aviso de nota resuelta (04/12): CORE arma `EXAM_RESULT_PUBLISHED` con
+`/student/courses/{courseId}/exams/{examId}` y `destino.ts` lo navega.
 
 ## Para sumar al calendario
 
@@ -150,7 +150,5 @@ pueden agregar como ítems de Gestión Académica sin pedirle nada nuevo:
 
 - **CORE:** dominio de los portales (por la cookie de refresh), URL pública o red compartida,
   ambiente de pruebas. Las credenciales de servicio ya están asignadas (`student-service`).
-- **Módulo 2:** confirmar la ruta del `actionUrl` que les propusimos. El acceso con el token
-  del alumno se ve con CORE.
 - **Módulo 8:** campos del endpoint de usuarios y si incluye `planId`.
 - Resto: ver [`integraciones.md`](integraciones.md).

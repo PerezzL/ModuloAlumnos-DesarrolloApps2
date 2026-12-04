@@ -280,14 +280,14 @@ paths:
       operationId: getNota
       summary: Detalle de la nota de un examen
       description: >
-        Página de destino de la notificación `TEACHER_EXAM_RESULT_PUBLISHED` y del listado de
+        Página de destino de la notificación `EXAM_RESULT_PUBLISHED` y del listado de
         notas del detalle de cursada. Los identificadores salen del `actionUrl` de la
         notificación. Materia y comisión salen de la inscripción del alumno en el Módulo 9,
         que además confirma que el curso es suyo. El nombre del docente que cargó la nota sale
         de Backoffice; si no se puede obtener, `docente` viene en null.
         Pantalla: Detalle — Nota de un examen (4.7).
       x-fuentes: [Módulo 9, Módulo 2, Módulo 8]
-      x-estado-fuente: propuesto (ruta del actionUrl)
+      x-estado-fuente: confirmado (ruta del actionUrl, 04/12)
       parameters:
         - $ref: '#/components/parameters/CursoId'
         - name: notaId
