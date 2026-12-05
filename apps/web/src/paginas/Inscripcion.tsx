@@ -252,7 +252,7 @@ function ComisionFila({ comision, accion }: { comision: Comision; accion: React.
             {comision.sede && (
               <li className="flex items-center gap-1.5">
                 <MapPin className="size-3.5 shrink-0" aria-hidden />
-                Sede {comision.sede}
+                {comision.sede}
               </li>
             )}
           </ul>
