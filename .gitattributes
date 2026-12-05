@@ -8,6 +8,7 @@
 docs/plan.md export-ignore
 docs/demo-guide.md export-ignore
 docs/integracion-real.md export-ignore
+docs/pruebas-produccion.md export-ignore
 docs/core export-ignore
 .github/pull_request_template.md export-ignore
 .claude export-ignore
