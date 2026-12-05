@@ -27,7 +27,7 @@ leer un error a partir de su "Código para reportar", ver la skill `correlation-
 
 | Usuario | Rol | Para qué |
 | --- | --- | --- |
-| `test.estudiante@uade.edu.ar` (id `…0102`) | STUDENT | **El de todas las pruebas.** Inscripto en Programación I (curso 11), con compras, movimientos de saldo, turnos de comedor y notificaciones. Sin carrera ni plan (ver K-6) |
+| `test.estudiante@uade.edu.ar` (id `…0102`) | STUDENT | **El de todas las pruebas.** Inscripto en Programación I (curso 11), con compras, movimientos de saldo, turnos de comedor y notificaciones. Carrera Ingeniería en Informática (`careerIds: ["1"]`) y plan `2` desde el 05/12 |
 | `test.admin@uade.edu.ar` (id `…0101`) | ADMIN | **No sirve** para probar el portal: el Módulo 9 le responde 403 a todo y no tiene datos de alumno |
 
 La contraseña del alumno está en `.env.pruebas` en la raíz del repo (`PRUEBAS_ALUMNO_PASSWORD`).
@@ -42,7 +42,11 @@ Ese archivo no se sube a git; si no lo tenés, pedíselo a quien lo armó.
 3. **Gateway directo:** para separar "módulo caído" de "error nuestro", consigue un access
    token con `POST /api/v1/auth/refresh` desde la consola de la página (mismo origen, la
    cookie viaja sola) y llama a las rutas de cada módulo por el Gateway. El token queda en
-   la página: no se copia al chat ni a archivos.
+   la página: no se copia al chat ni a archivos. Pedirlo justo antes de usarlo: cuando la
+   página hace su propio refresh (al navegar o recargar), CORE invalida el token anterior y
+   responde 401 `Invalid or expired token`.
+   Los claims `careerIds` y `planIds` se arman al iniciar sesión: si un módulo cambia la
+   carrera o el plan, hace falta un login nuevo.
 4. **Logs:** trae los logs del `bff` en Railway (filtro `"Respuesta de error del Gateway"`)
    del rango de la corrida y anota los `correlationId` de cada falla.
 5. **Escrituras:** solo las que dice cada caso (carga de saldo de $1.000 simulada,
@@ -90,7 +94,7 @@ Referencias de la columna **Quién**: `Agente` lo puede hacer solo, una vez inic
 | Id | Qué | Cómo | Esperado | Quién | Último |
 | --- | --- | --- | --- | --- | --- |
 | D-1 | Datos personales | `/perfil` | Nombre, apellido, mail y legajo (Backoffice) | Agente | ✅ 04/12 |
-| D-2 | Carrera | `/perfil` | Nombre de la carrera | Coordinar | ❌ 04/12: "—", el alumno no tiene carrera (K-6) |
+| D-2 | Carrera | `/perfil` | Ingeniería en Informática | Agente | ✅ 05/12 |
 
 ## E. Calendario
 
@@ -115,10 +119,10 @@ Referencias de la columna **Quién**: `Agente` lo puede hacer solo, una vez inic
 
 | Id | Qué | Cómo | Esperado | Quién | Último |
 | --- | --- | --- | --- | --- | --- |
-| G-1 | Oferta | `/academico` | Materias del plan con comisiones y estados | Coordinar | ❌ 04/12: "No pudimos confirmar tu plan" (K-6) |
+| G-1 | Oferta | `/academico` | 1° cuatrimestre 2027: Programación I (CUR-281) "Inscripto"; Programación II (CUR-282) y Bases de Datos (CUR-284) "Bloqueada" por correlativa, con horario, aula, sede y cupo | Agente | ⚠️ 05/12: datos correctos, pero la sede sale "Sede Sede Pilar" (el front antepone "Sede" y el Módulo 9 ya lo trae en `sedeNombre`) |
 | G-2 | Rechazo | `POST /api/v1/student/inscripciones` por el Gateway con `{"cursoId":"11"}` | 409 `INSCRIPCION_RECHAZADA`, "El alumno ya se encuentra inscripto en el curso". No crea nada | Agente | ✅ 04/12 |
-| G-3 | Inscripción exitosa | Desde la oferta, en una comisión acordada con el Módulo 9 | 201 y la materia aparece en "Cursando ahora" | Coordinar | Sin probar: necesita plan (K-6) y que el Módulo 9 la pueda borrar |
-| G-4 | Rechazo por correlativa o cupo | Comisión preparada por el Módulo 9 | Mensaje con el motivo del Módulo 9 | Coordinar | Sin probar |
+| G-3 | Inscripción exitosa | Desde la oferta, en una comisión acordada con el Módulo 9 | 201 y la materia aparece en "Cursando ahora" | Coordinar | Sin probar: el plan no tiene ninguna comisión libre (las otras dos están bloqueadas). Hace falta que el Módulo 9 abra una y la pueda borrar después |
+| G-4 | Rechazo por correlativa o cupo | `POST` con el curso de CUR-282 o CUR-284 (bloqueadas) | 409 con el motivo del Módulo 9; no crea nada | Coordinar | Sin probar: el BFF no bloquea, manda el pedido directo al Módulo 9. Confirmar antes con ellos que lo rechazan, porque si no, la inscripción queda creada |
 
 ## H. Compras
 
@@ -160,7 +164,7 @@ Son las que no se pueden cerrar sin que otro módulo haga algo. Antes de la entr
 | K-3 | Recordatorio de evento | Módulo 6 + CORE | Disparar `evento.recordatorio.v1` para un evento del alumno; CORE tiene que usar `data.url` | Llega `EVENT_REMINDER` con link a Eventos | Pendiente con CORE |
 | K-4 | Notificación en tiempo real | Cualquier grupo | Generar un aviso (reprogramar evento, sanción) con el portal abierto | El contador sube sin recargar | Sin coordinar |
 | K-5 | Eventos por el Gateway | CORE | Corregir la URL de `events` en el Gateway (`https://uadenet-eventos-api.vercel.app`) | E-3 y C-4 | ❌ Mensaje listo (04/12) |
-| K-6 | Carrera y plan del alumno | Backoffice (o CORE) | Asignarle a `test.estudiante` Ingeniería en Informática con su plan activo | D-2 y G-1; después G-3 y G-4 | ❌ Mensaje listo (04/12) |
+| K-6 | Carrera y plan del alumno | Backoffice (o CORE) | Asignarle a `test.estudiante` Ingeniería en Informática con su plan activo | D-2 y G-1; después G-3 y G-4 | ✅ Resuelto 05/12 (carrera 1, plan 2) |
 | K-7 | Historial con nota final | Módulos 2 y 9 | Cerrar el acta de una cursada del alumno | F-2 | Sin coordinar |
 | K-8 | Turno duplicado | Módulo 4 | Revisar las dos reservas `ATTENDED` del 4/12 | E-1 sin duplicado | Para avisar |
 | K-9 | Avisos en inglés | CORE | Traducir título y texto de `DINING_NO_SHOW` y `LIBRARY_PENALTY_APPLIED` | J-1 | Para avisar |
@@ -170,3 +174,4 @@ Son las que no se pueden cerrar sin que otro módulo haga algo. Antes de la entr
 | Fecha | Quién | Usuario | Resumen | correlationIds de fallas |
 | --- | --- | --- | --- | --- |
 | 04/12/2026 | Agente | `test.estudiante` | CORE, Backoffice, Tienda, Comedor y Módulo 9 funcionan; saldo e inscripción rechazada OK. Fallan Eventos (Gateway) y Docente (credenciales). Sin plan: oferta vacía | Eventos: `5dc317cf-96f1-476f-828e-199c7eb8c668`, `d659713e-cbd9-4665-ab51-e00e96dbe38c`, `2e161c7c-27d5-4e22-8781-915b71d928e3`, `0da4605c-0e52-40db-8c56-65f5a0063e1c` · Docente: `c1d0412d-b50d-4863-a805-c66ef03b7795`, `a7ac33e8-612b-4fe3-a503-fff269e3ed97`, `6cc85670-ace8-4c82-91ac-ae22676ed34c` |
+| 05/12/2026 | Agente | `test.estudiante` | Backoffice le asignó carrera y plan: el perfil muestra Ingeniería en Informática y la oferta lista las 3 materias del plan con correlatividades (D-2, G-1). Sigue sin comisión libre para G-3. Eventos y Docente siguen fallando igual | Eventos: `3303aefe-a1ce-4913-8839-287b86fc88c4` · Docente: `e874849b-9396-43d9-bed7-2faa59e39c53` |
