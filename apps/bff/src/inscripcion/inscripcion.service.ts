@@ -2,10 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Inscripcion, OfertaInscripcion } from '@uadenet/api-types';
 import type { Alumno } from '../auth/alumno.decorator';
 import { AcademicoAdapter } from '../modulos/academico/academico.adapter';
-import type { CursoOfertado } from '../modulos/academico/academico.modelo';
+import type { Correlativa, CursoOfertado } from '../modulos/academico/academico.modelo';
 import { BackofficeAdapter } from '../modulos/backoffice/backoffice.adapter';
 import type { FichaAlumno } from '../modulos/backoffice/backoffice.modelo';
-import { armarOferta, cursosDelPlan, elegirPeriodo } from './oferta';
+import { ProblemaError } from '../comun/problema';
+import {
+  armarOferta,
+  correlativasFaltantes,
+  cursosDelPlan,
+  elegirPeriodo,
+  mensajeCorrelativasFaltantes,
+} from './oferta';
 
 /** Oferta e inscripción (RF2). El portal no persiste nada: consulta y comanda al Módulo 9. */
 @Injectable()
@@ -42,9 +49,47 @@ export class InscripcionService {
     });
   }
 
-  /** El id del alumno sale del token; el portal no guarda la inscripción. */
-  inscribir(alumno: Alumno, cursoId: string): Promise<Inscripcion> {
+  /**
+   * El id del alumno sale del token; el portal no guarda la inscripción. Antes de comandarla,
+   * revisa las correlativas con la misma regla que la oferta: si falta alguna, es 409
+   * `CORRELATIVIDAD_FALTANTE` y no se llama al Módulo 9.
+   */
+  async inscribir(alumno: Alumno, cursoId: string): Promise<Inscripcion> {
+    const faltantes = await this.faltantesParaCurso(alumno, cursoId);
+    if (faltantes.length > 0) {
+      throw new ProblemaError(409, 'CORRELATIVIDAD_FALTANTE', 'Inscripción rechazada', {
+        detail: mensajeCorrelativasFaltantes(faltantes),
+        extra: { correlativasFaltantes: faltantes },
+      });
+    }
     return this.academico.inscribir(alumno.id, cursoId);
+  }
+
+  /**
+   * Correlativas que le faltan al alumno para el curso. Es una defensa propia, no la fuente de
+   * verdad: el Módulo 9 vuelve a validar. Por eso, si el curso no es del período vigente o
+   * algún dato no se puede obtener, no bloquea y decide el Módulo 9.
+   */
+  private async faltantesParaCurso(alumno: Alumno, cursoId: string): Promise<Correlativa[]> {
+    try {
+      const [periodos, inscripciones] = await Promise.all([
+        this.academico.periodos(),
+        this.academico.inscripciones(alumno.id),
+      ]);
+      const periodo = elegirPeriodo(periodos, new Date());
+      const curso = (await this.academico.cursos(periodo.id)).find((c) => c.cursoId === cursoId);
+      if (!curso) return [];
+      return correlativasFaltantes(
+        await this.academico.correlativas(curso.asignaturaId),
+        inscripciones,
+      );
+    } catch (error) {
+      this.logger.warn(
+        { err: error, cursoId },
+        'No se pudieron validar las correlativas: decide el Módulo 9',
+      );
+      return [];
+    }
   }
 
   private async cursosDelPlan(periodoId: string, planId: string): Promise<CursoOfertado[]> {

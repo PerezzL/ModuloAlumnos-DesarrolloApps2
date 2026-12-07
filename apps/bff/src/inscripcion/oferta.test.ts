@@ -15,6 +15,7 @@ import {
   cursosDelPlan,
   elegirPeriodo,
   inscripcionAbierta,
+  mensajeCorrelativasFaltantes,
 } from './oferta';
 
 const periodos = aPeriodos(fixture('academic/periodos.provisional.json'));
@@ -268,5 +269,24 @@ describe('ventana de inscripción', () => {
     });
     expect(oferta.inscripcionAbierta).toBe(false);
     expect(oferta.materias).toHaveLength(4);
+  });
+});
+
+describe('mensaje de correlativas faltantes', () => {
+  const c = (nombre: string, tipo: 'REGULAR' | 'APROBADA') => ({
+    asignaturaId: nombre,
+    nombre,
+    tipo,
+  });
+
+  it.each([
+    [[c('Programación I', 'REGULAR')], 'Te falta regularizar Programación I.'],
+    [[c('Física I', 'APROBADA'), c('Álgebra', 'APROBADA')], 'Te falta aprobar Física I y Álgebra.'],
+    [
+      [c('A', 'APROBADA'), c('B', 'REGULAR'), c('C', 'REGULAR'), c('D', 'REGULAR')],
+      'Te falta regularizar B, C y D y aprobar A.',
+    ],
+  ])('%j → %s', (faltantes, mensaje) => {
+    expect(mensajeCorrelativasFaltantes(faltantes)).toBe(mensaje);
   });
 });
