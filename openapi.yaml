@@ -176,8 +176,10 @@ paths:
             La inscripción fue rechazada por una regla de negocio. `code` indica el motivo:
             `YA_INSCRIPTO`, `SIN_CUPO`, `CORRELATIVIDAD_FALTANTE`, `SIN_REGULARIDAD`,
             `FUERA_DE_FECHA` o, si el motivo no se reconoce, `INSCRIPCION_RECHAZADA` con el
-            `detail` del Módulo 9. Hoy el Módulo 9 solo informa códigos genéricos, así que
-            todos los rechazos llegan como `INSCRIPCION_RECHAZADA`.
+            `detail` del Módulo 9. `CORRELATIVIDAD_FALTANTE` lo decide el BFF antes de llamar
+            al Módulo 9, con la misma regla de la oferta, y trae `correlativasFaltantes`. Los
+            rechazos del Módulo 9 llegan todos como `INSCRIPCION_RECHAZADA`, porque solo
+            informa códigos genéricos.
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/ProblemaInscripcion' }

@@ -1,7 +1,7 @@
 import { Contrato } from '@uadenet/contrato';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
-import { RUTAS_ACADEMICO } from './academico-gateway';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { academicoConFixtures, RUTAS_ACADEMICO } from './academico-gateway';
 import { ALUMNO, cuerpo, prepararE2E } from './app-e2e';
 import { fixture } from './fixtures';
 
@@ -13,6 +13,84 @@ const rechazos = fixture<Record<string, { status: number; detail: string }>>(
 
 describe('POST /inscripciones', () => {
   const e2e = prepararE2E();
+  // Con la inscripción del período 4 abierta. Solo se congela la fecha
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-04T15:00:00Z'));
+  });
+  afterAll(() => vi.useRealTimers());
+  // Períodos, cursos, correlatividades e inscripciones del Módulo 9 para validar correlativas
+  beforeEach(() => e2e.server.use(...academicoConFixtures()));
+
+  it('409 CORRELATIVIDAD_FALTANTE sin llamar al POST del Módulo 9 si falta una correlativa', async () => {
+    let llamadas = 0;
+    e2e.server.use(
+      http.post(RUTAS_ACADEMICO.INSCRIBIR, () => {
+        llamadas++;
+        return HttpResponse.json(creada, { status: 201 });
+      }),
+    );
+    // Curso 1010: la asignatura 108 pide regularizar la 106, que el alumno está cursando
+    const res = await e2e.post('/inscripciones', { cursoId: '1010' });
+    expect(res.status).toBe(409);
+    expect(res.type).toBe('application/problem+json');
+    expect(cuerpo(res)).toMatchObject({
+      code: 'CORRELATIVIDAD_FALTANTE',
+      detail: 'Te falta regularizar Desarrollo de Aplicaciones I.',
+      correlativasFaltantes: [
+        { asignaturaId: '106', nombre: 'Desarrollo de Aplicaciones I', tipo: 'REGULAR' },
+      ],
+    });
+    expect(contrato.validar('post', '/inscripciones', 409, cuerpo(res)).errores).toEqual([]);
+    expect(llamadas).toBe(0);
+  });
+
+  it('con las correlativas cumplidas, comanda la inscripción', async () => {
+    let llamadas = 0;
+    e2e.server.use(
+      http.post(RUTAS_ACADEMICO.INSCRIBIR, () => {
+        llamadas++;
+        return HttpResponse.json(creada, { status: 201 });
+      }),
+    );
+    // Curso 1009: la asignatura 107 pide la 104 regular y la 102 aprobada; el alumno las tiene
+    const res = await e2e.post('/inscripciones', { cursoId: '1009' });
+    expect(res.status).toBe(201);
+    expect(llamadas).toBe(1);
+  });
+
+  it('un curso que no es del período vigente lo decide el Módulo 9', async () => {
+    let llamadas = 0;
+    e2e.server.use(
+      http.post(RUTAS_ACADEMICO.INSCRIBIR, () => {
+        llamadas++;
+        return HttpResponse.json(creada, { status: 201 });
+      }),
+    );
+    const res = await e2e.post('/inscripciones', { cursoId: '1001' });
+    expect(res.status).toBe(201);
+    expect(llamadas).toBe(1);
+  });
+
+  it.each([
+    ['los períodos', RUTAS_ACADEMICO.PERIODOS],
+    ['los cursos', RUTAS_ACADEMICO.CURSOS],
+    ['las inscripciones del alumno', RUTAS_ACADEMICO.INSCRIPCIONES],
+    // Curso 1011 (asignatura 109): ningún otro test la cachea, así que su pedido sí sale
+    ['las correlatividades', RUTAS_ACADEMICO.CORRELATIVIDADES, '1011'],
+  ])('si fallan %s, no bloquea: decide el Módulo 9', async (_caso, ruta, cursoId = '1010') => {
+    let llamadas = 0;
+    e2e.server.use(
+      http.get(ruta, () => new HttpResponse(null, { status: 503 })),
+      http.post(RUTAS_ACADEMICO.INSCRIBIR, () => {
+        llamadas++;
+        return HttpResponse.json(creada, { status: 201 });
+      }),
+    );
+    const res = await e2e.post('/inscripciones', { cursoId });
+    expect(res.status).toBe(201);
+    expect(llamadas).toBe(1);
+  });
 
   it('comanda la inscripción con el alumno del token y responde 201 según el contrato', async () => {
     let pedido: { cursoId?: unknown; body?: unknown; auth?: string | null } = {};

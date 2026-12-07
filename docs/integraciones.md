@@ -609,6 +609,11 @@ Cómo lo usa el BFF (oferta, inscripción e historial, adaptador en
 - Horario: el único del curso pasa a `horarios` con el día en español, las horas en `HH:MM`
   y el aula de `aulaNombre`. Un día fuera de lunes a sábado invalida la respuesta (502). Sin
   horario o sin sede, la comisión sale con `horarios: []` y `sede: null`.
+- POST: antes de comandar la inscripción, el BFF revisa las correlativas con la misma regla de
+  la oferta (curso del período vigente, correlatividades cacheadas e inscripciones del alumno).
+  Si falta alguna, responde 409 `CORRELATIVIDAD_FALTANTE` con `correlativasFaltantes` y no
+  llama al Módulo 9. Es una defensa propia: el Módulo 9 sigue siendo el que decide. Si el curso
+  no es del período vigente o falla algún dato, no bloquea y el pedido va al Módulo 9.
 - POST: el 201 no trae el curso, así que el `cursoId` es el del pedido.
 - Rechazos: la traducción está en un solo lugar (`academico.mapper.ts`). `BUSINESS_RULE_VIOLATION`
   y `DATA_CONFLICT` (con 400, 409 o 422) son 409 `INSCRIPCION_RECHAZADA` con el `detail` del

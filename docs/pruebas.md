@@ -197,6 +197,7 @@ Contabilidad I (es de otro plan) ni la comisión B de Sistemas Operativos (está
 | --- | --- | --- |
 | Inscripción correcta | Sistemas Operativos | Confirmación; el cupo pasa de 10 a 11 y aparece en Mis Cursos |
 | Ya inscripto | Con dos pestañas abiertas, inscribirse en las dos | La segunda muestra "No pudimos inscribirte" con el motivo del Módulo 9: "El alumno ya está inscripto en la asignatura" |
+| Correlativa por API | `POST /api/v1/student/inscripciones` con el curso de Desarrollo de Aplicaciones II | 409 `CORRELATIVIDAD_FALTANTE` con la correlativa faltante, sin llamar al Módulo 9 |
 | Sin cupo al enviar | Llenar la comisión desde otra pestaña antes de confirmar | "No pudimos inscribirte" con "La comisión no tiene cupo disponible" |
 | Sin plan | `j.perez` (`careers: []` y sin carrera) | Aviso de que no se pudo confirmar el plan, sin oferta (`filtradaPorPlan: false`, `materias: []`) |
 | Inscripción cerrada | Botón "Simular inscripción cerrada" en la pantalla (solo en desarrollo), o `PUT /__falso/inscripcion` | Pantalla "El período de inscripción no está abierto" con la fecha en que abre, sin la oferta; "Quitar la simulación" la vuelve a abrir |

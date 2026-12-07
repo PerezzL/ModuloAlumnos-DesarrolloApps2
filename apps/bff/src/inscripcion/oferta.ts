@@ -86,6 +86,23 @@ export function correlativasFaltantes(
   );
 }
 
+const QUE_FALTA: Record<Correlativa['tipo'], string> = {
+  REGULAR: 'regularizar',
+  APROBADA: 'aprobar',
+};
+
+const enumerar = (nombres: string[]) =>
+  nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;
+
+/** "Te falta regularizar A y aprobar B y C." para el `detail` del rechazo. */
+export function mensajeCorrelativasFaltantes(faltantes: Correlativa[]): string {
+  const partes = (['REGULAR', 'APROBADA'] as const).flatMap((tipo) => {
+    const nombres = faltantes.filter((c) => c.tipo === tipo).map((c) => c.nombre);
+    return nombres.length > 0 ? [`${QUE_FALTA[tipo]} ${enumerar(nombres)}`] : [];
+  });
+  return `Te falta ${partes.join(' y ')}.`;
+}
+
 /** Estado de la comisión para el alumno: inscripto, bloqueada por correlativa o según cupo. */
 function estadoComision(
   curso: CursoOfertado,
