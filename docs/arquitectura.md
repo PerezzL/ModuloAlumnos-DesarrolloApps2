@@ -74,7 +74,7 @@ responde; el BFF no interviene. Ejemplo: `GET {GATEWAY}/api/v1/wallets/me`.
 
 En el despliegue, login, refresh y logout van al propio origen del portal y el nginx del front
 los reenvía a CORE (`VITE_AUTH_PROXY=true`): la cookie de refresh es `SameSite=Lax` y el
-front no comparte sitio con CORE. Ver [`integracion-real.md`](integracion-real.md), "Despliegue".
+front no comparte sitio con CORE. Ver "Versión desplegada" en el [`README`](../README.md#versión-desplegada).
 
 ### Camino 3: tiempo real
 

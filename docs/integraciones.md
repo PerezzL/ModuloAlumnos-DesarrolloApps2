@@ -8,8 +8,24 @@ Estados: **Resuelto / Confirmado** (contrato firme) · **Implementado** (ya disp
 **Comprometido** (acordado, todavía no disponible; se mockea) · **Propuesto** ·
 **Pedido** · **Pendiente**.
 
-Las rutas de los módulos 5, 8 y 9 son las de cada servicio; falta que confirmen que las
-sirven bajo `/api/v1`, que es adonde las manda el Gateway (ver abajo).
+Las rutas de los módulos 5 y 9 son las de cada servicio; los dos ya las sirven bajo `/api/v1`,
+que es adonde las manda el Gateway (verificado en producción). Backoffice (Módulo 8) no pasa
+por el Gateway: el BFF lo lee directo (ver Módulo 8).
+
+## Estado en producción
+
+Probado el 4 y 5 de diciembre de 2026 contra el CORE real, con el portal desplegado
+(`https://uadenet-alumnos.up.railway.app`) y un usuario de prueba con rol `STUDENT`.
+
+| Módulo | Estado | Qué se vio |
+| --- | --- | --- |
+| CORE | Funciona | Login, refresh y logout por el reenvío del nginx; saldo, movimientos y carga (aprobada y rechazada); notificaciones y socket |
+| 2 · Docente | No responde | Sus rutas devuelven 502 `UPSTREAM_ERROR` ("CORE rechazó las credenciales de servicio"): un problema de configuración del Módulo 2 con CORE. El detalle de cursada sale sin asistencia ni notas, como está previsto |
+| 4 · Comedor | Funciona | Turnos en el calendario con la sede de Backoffice. Llegan también turnos con estado `ATTENDED` |
+| 5 · Tienda | Funciona | Listado, detalle y filtro por sede |
+| 6 · Eventos | No llega por el Gateway | El Gateway responde 502 `GATEWAY_UPSTREAM_FAILURE` (y después 503 `GATEWAY_CIRCUIT_OPEN`). El módulo está arriba: con el mismo token responde en su propia URL. Es la configuración del módulo `events` en CORE. El calendario sale igual, avisando que no cargaron los eventos |
+| 8 · Backoffice | Funciona | Ficha (nombre, apellido, legajo) y catálogo de sedes, con el token de servicio |
+| 9 · Gestión Académica | Funciona | Oferta filtrada por plan con correlatividades, historial, turnos de examen, catálogo de carreras e inscripción (probado el rechazo). Solo con rol `STUDENT`: a otros roles les responde 403 |
 
 ## Rutas detrás del Gateway
 
@@ -108,8 +124,16 @@ CORE aclara que todo es compatible: no se quitaron rutas, campos, roles ni permi
     `GET /internal/v1/users/{userId}` con `client_credentials`.
   - Límite de 100 pedidos por minuto por IP: alcanza para el TP; si aparecen 429 en `/auth`,
     avisarles.
-- **401 sin token:** llega con `code: "HTTP_401"` y sin `correlationId`, aunque el OpenAPI lo
-  marca obligatorio. El front decide el refresh por status, así que no le afecta.
+- **401 sin token:** llega con `code: "HTTP_401"`. En noviembre venía sin `correlationId`;
+  en diciembre ya lo trae. El front decide el refresh por status, así que no le afecta.
+- **Refresh invalida el access token anterior** (visto en producción, 05/12): después de un
+  refresh, el token viejo responde 401 `Invalid or expired token` aunque no haya vencido. Al
+  portal no le afecta: guarda un solo token en memoria y ante un 401 hace refresh.
+- **Notificaciones en producción** (05/12): llegan `DINING_NO_SHOW` (`/dining/reservations/{id}`,
+  sin enlace en el portal), `LIBRARY_PENALTY_APPLIED` (`/prestamos/{loanId}`, relativo) y
+  `EVENT_RESCHEDULED` / `EVENT_CANCELLED` (absolutos al portal de Eventos), como se describe
+  abajo. Los de comedor y biblioteca llegan con título y texto en inglés: el portal los
+  muestra tal cual.
 
 Confirmado por el OpenAPI (fixtures `core/wallet-me.json` y `core/transacciones.json`):
 
@@ -271,7 +295,7 @@ si se agrega un acceso directo. Las rutas por el Gateway (`GET /api/v1/library/l
 | Hora del turno | Resuelto: `startAt` y `endAt` en UTC |
 | Ruta definitiva | Resuelto: es la ruta pública, detrás del Gateway |
 | Que `siteId` sea el mismo id de sede de Backoffice | Suposición nuestra |
-| Que solo lleguen turnos `RESERVED` | Suposición nuestra |
+| Que solo lleguen turnos `RESERVED` | Descartado: en producción llegan también turnos `ATTENDED` (asistidos). El BFF no filtra por `status`, así que se muestran |
 
 Devuelve los turnos del usuario del token (`Authorization: Bearer`, el mismo de CORE), listos
 para el calendario. `from` y `to` son opcionales, `YYYY-MM-DD` e inclusive. Ordena por fecha
@@ -377,7 +401,7 @@ Cómo lo usa el BFF (`GET /compras` y `GET /compras/{orderId}`, adaptador en
 
 | Tema | Estado |
 | --- | --- |
-| `GET /api/v1/eventos?desde=&hasta=` | Confirmado |
+| `GET /api/v1/eventos?desde=&hasta=` | Confirmado. Su API está en `https://uadenet-eventos-api.vercel.app` y responde con el token de CORE; por el Gateway, en producción, todavía da 502 (ver "Estado en producción") |
 | `GET /api/v1/eventos/{id}` | Confirmado |
 | Recordatorio `evento.recordatorio` | Confirmado. Desde el 03/12 sale solo como evento `evento.recordatorio.v1` (`POST /internal/v1/events`), con el link en `data.url` |
 | Si `hasta` es inclusivo cuando se envía solo la fecha | Pendiente |
@@ -394,10 +418,14 @@ Listado:
 - `yaInscripto` se calcula contra el usuario del JWT: el BFF debe reenviar el token del alumno.
 - Campos: `id`, `titulo`, `descripcion`, `locacionId`, `locacion` (nombre, sede), `cupoMaximo`,
   `fechaInicio`, `fechaFin`, `esPago`, `categoriaPrecio`, `precio`, `inscriptos`, `disponibles`,
-  `yaInscripto`, `creadoPor`.
+  `yaInscripto`, `creadoPor`. En producción llegan además `estado` (por ejemplo `publicado`),
+  `motivoCancelacion`, `canceladoEn` y `reprogramadoEn`. El adaptador no los usa ni filtra por
+  `estado`.
 - `categoriaPrecio` (agregado en octubre de 2026): `"general"`, `"especial"` o null; indica la
   tarifa aplicada cuando `esPago` es true. El portal no lo usa (el calendario no muestra precios).
-- Fechas con offset de Argentina (`2026-10-15T18:00:00-03:00`). `locacionId` es UUID y
+- Fechas en ISO 8601. El documento las mostraba con offset de Argentina
+  (`2026-10-15T18:00:00-03:00`); en producción llegan en UTC (`2026-12-03T13:20:00.000Z`). El
+  adaptador acepta cualquier ISO 8601 y las pasa a `-03:00`. `locacionId` es UUID y
   `creadoPor` es un id de usuario (`u-10432`); para nosotros son strings opacos.
 - Si `hasta` no resulta inclusivo, pedir hasta el primer día del mes siguiente.
 
@@ -460,7 +488,7 @@ plan de la oferta (`InscripcionService`) y en `Perfil` del [`openapi.yaml`](../o
 El plan sale primero del claim `planIds` del token de CORE. Si el token no lo trae y
 Backoffice tampoco (`careers` vacío, null o ausente) o no responde, la oferta usa el plan
 activo de la carrera del alumno en el Módulo 9. Sin carrera, sale sin materias y con
-`filtradaPorPlan: false` (decisión 11 de [`plan.md`](plan.md); ver Módulo 9).
+`filtradaPorPlan: false`, para no ofrecer materias de otra carrera (ver Módulo 9).
 
 Cómo lo usa el BFF (`GET /me`, adaptador en `apps/bff/src/modulos/backoffice/` y
 `apps/bff/src/perfil/perfil.service.ts`):
@@ -521,11 +549,11 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
 | `GET /api/planificacion/alumnos/{alumnoId}/inscripciones?periodoId=` | Forma definida en el pedido a CORE: `InscripcionAlumno[]` (ver abajo) |
 | Nombre de sede y de aula en el listado de cursos | Resuelto en el pedido a CORE: `sedeNombre` y `aulaNombre` (puede ser null) |
 | Filtro `planId` y `asignatura` anidada en el listado de cursos | Propuesto, no previsto; no hace falta (ver abajo) |
-| Período anidado en las inscripciones del alumno | Lo habían rechazado, pero en el pedido a CORE viene anidado en `curso.periodo`. Confirmar cuál vale |
-| Códigos de error | `code` genéricos (ver abajo). Pendiente: cómo distinguir el motivo de un rechazo de inscripción |
+| Período anidado en las inscripciones del alumno | Confirmado en producción: viene anidado en `curso.periodo`, con la asignatura en `curso.asignatura` |
+| Códigos de error | `code` genéricos (ver abajo). Pendiente: cómo distinguir el motivo de un rechazo de inscripción. En producción, "ya inscripto" llega como 400 `BUSINESS_RULE_VIOLATION` con el motivo en `detail` |
 | Condiciones de regularidad | Expuestas en `GET /api/regularidad/cursos/{cursoId}`; el portal usa el `threshold` del Módulo 2 |
-| Acceso con el token del alumno | Pendiente; sus rutas piden `ROLE_ADMINISTRATIVO` o `ROLE_ACADEMIC_ADMIN`. Le propusieron a CORE `academic:read` y `academic:write` y le preguntaron qué roles va a emitir para estudiante y docente |
-| Reescritura de rutas en el Gateway | Pendiente: le preguntaron a CORE si reescribe `/api/v1/academic/{resto}` → `/api/{resto}` o si ellos pasan a servir `/api/v1`. Con cualquiera de las dos, la ruta pública que usamos no cambia |
+| Acceso con el token del alumno | Confirmado en producción (04/12): con rol `STUDENT` responden períodos, cursos, turnos de examen, carreras, sus propias inscripciones y el POST de inscripción. Con otro rol (por ejemplo `ADMIN`) todas responden 403 `FORBIDDEN` |
+| Reescritura de rutas en el Gateway | Resuelto: el Módulo 9 sirve sus rutas bajo `/api/v1` (`/api/v1/academic/planificacion/periodos` llega como `/api/v1/planificacion/periodos`). La ruta pública que usamos no cambió |
 | `GET /api/planificacion/asignaturas/{id}/agenda?desde=&hasta=` | Listado para "Portales" en el pedido a CORE. Pendiente: qué representa una `Asignacion` (si son fechas de examen por materia, serviría para el calendario) |
 | Notificación de la nota final | Resuelto: no hay. El Módulo 2 no notifica la nota final y `resultado.publicado` va solo a Analítica |
 | Evento de reprogramación o cancelación de finales | Pendiente; no está en el catálogo de CORE. El Módulo 9 pidió publicar `academic.exam-scheduled.v1` y `academic.term-defined.v1`; falta saber si CORE los convierte en notificaciones al alumno |
@@ -545,7 +573,9 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
   y `FINALIZADO` se excluyen sin validarlos, y uno que no cumple el esquema se descarta y se
   loguea; la oferta responde 200 con el resto. Solo es 502 si la respuesta no es una lista. El pedido a CORE agrega `sedeNombre` y `aulaNombre` (puede ser null), y
   detalla los valores de `turno` (`MAÑANA`, `TARDE`, `NOCHE`). `sedeId` va a ser el `siteId` de Backoffice; las
-  sedes y aulas del Módulo 9 son un mock local que no se expone.
+  sedes y aulas del Módulo 9 son un mock local que no se expone. En producción `sedeId`
+  todavía es numérico (`1`), no el `siteId` de Backoffice, y `sedeNombre` ya trae la palabra
+  ("Sede Monserrat"): el portal muestra el nombre tal cual.
 - Correlatividades: el GET devuelve
   `{ asignaturaId, condiciones: [{ tipo, materiasCorrelativas: [{ id, codigo, nombre }] }] }`,
   con tipo `REGULAR` o `APROBADA` (pedido a CORE de noviembre 2026). Trae los nombres: ya no
@@ -599,7 +629,7 @@ Cómo lo usa el BFF (oferta, inscripción e historial, adaptador en
   `FINALIZADO` no se ofrecen.
 - Plan del alumno: el del token de CORE (`planIds`); si no lo trae, el de Backoffice para su
   carrera y, si tampoco, el plan activo de la carrera (`/academica/carreras/con-ultimo-plan-activo`). Sin plan, la oferta sale sin
-  materias y con `filtradaPorPlan: false` (decisión 11 de [`plan.md`](plan.md)).
+  materias y con `filtradaPorPlan: false`, para no ofrecer materias de otra carrera.
 - Correlatividades: se aplanan las `condiciones` (una correlativa por materia, con su tipo).
   Si el Módulo 9 no conoce una asignatura (404), se toma como sin correlativas. Si fallan,
   falla la oferta: no se ofrece una materia sin validar sus correlativas.
