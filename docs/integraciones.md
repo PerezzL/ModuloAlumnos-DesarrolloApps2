@@ -14,16 +14,16 @@ por el Gateway: el BFF lo lee directo (ver Módulo 8).
 
 ## Estado en producción
 
-Probado el 4 y 5 de diciembre de 2026 contra el CORE real, con el portal desplegado
+Probado el 4 y 5 de diciembre de 2026 (Módulo 2, de nuevo el 7; Eventos, Comedor y paginado de movimientos, el 8) contra el CORE real, con el portal desplegado
 (`https://uadenet-alumnos.up.railway.app`) y un usuario de prueba con rol `STUDENT`.
 
 | Módulo | Estado | Qué se vio |
 | --- | --- | --- |
-| CORE | Funciona | Login, refresh y logout por el reenvío del nginx; saldo, movimientos y carga (aprobada y rechazada); notificaciones y socket |
-| 2 · Docente | No responde | Sus rutas devuelven 502 `UPSTREAM_ERROR` ("CORE rechazó las credenciales de servicio"): un problema de configuración del Módulo 2 con CORE. El detalle de cursada sale sin asistencia ni notas, como está previsto |
-| 4 · Comedor | Funciona | Turnos en el calendario con la sede de Backoffice. Llegan también turnos con estado `ATTENDED` |
+| CORE | Funciona | Login, refresh y logout por el reenvío del nginx; saldo, movimientos y carga (aprobada y rechazada); notificaciones y socket. Desde el 08/12 los movimientos paginan con `nextCursor` (antes venía siempre null y el portal mostraba solo los 10 últimos) |
+| 2 · Docente | Funciona | Desde el 07/12 responde por el Gateway (antes, 502 por credenciales de servicio). El 08/12 cargaron asistencia y notas al alumno de prueba en el curso 11: el detalle de cursada, el detalle de nota y el aviso `EXAM_RESULT_PUBLISHED` funcionan. Falta el acta para ver nota final en el historial |
+| 4 · Comedor | Funciona | Turnos en el calendario con la sede de Backoffice; llegan también con estado `ATTENDED`. El 08/12 a la mañana el Gateway respondía 404 `Application not found` (servicio de `dining` caído en Railway); el Módulo 4 lo volvió a levantar ese mismo día |
 | 5 · Tienda | Funciona | Listado, detalle y filtro por sede |
-| 6 · Eventos | No llega por el Gateway | El Gateway responde 502 `GATEWAY_UPSTREAM_FAILURE` (y después 503 `GATEWAY_CIRCUIT_OPEN`). El módulo está arriba: con el mismo token responde en su propia URL. Es la configuración del módulo `events` en CORE. El calendario sale igual, avisando que no cargaron los eventos |
+| 6 · Eventos | Funciona | Desde el 08/12 el calendario muestra los eventos inscriptos. Antes, CORE tenía mal la URL de `events`: 502 `GATEWAY_UPSTREAM_FAILURE` hasta el 05/12 y 404 del front de Eventos el 07/12 |
 | 8 · Backoffice | Funciona | Ficha (nombre, apellido, legajo) y catálogo de sedes, con el token de servicio |
 | 9 · Gestión Académica | Funciona | Oferta filtrada por plan con correlatividades, historial, turnos de examen, catálogo de carreras e inscripción (probado el rechazo). Solo con rol `STUDENT`: a otros roles les responde 403 |
 
@@ -150,6 +150,7 @@ Confirmado por el OpenAPI (fixtures `core/wallet-me.json` y `core/transacciones.
 | `PATCH /notifications/{id}` | Devuelve la notificación; 404 `NOTIFICATION_NOT_FOUND` si es de otro usuario |
 | Carga sin `Idempotency-Key` | 400 `IDEMPOTENCY_KEY_REQUIRED` |
 | Misma key con otro cuerpo | 409 `IDEMPOTENCY_CONFLICT` |
+| Paginación de `/wallets/me/transactions` | Confirmada por CORE (08/12): `limit` de 1 a 100 (20 por defecto) y `cursor` con el `nextCursor` anterior, opaco y sin modificar. `nextCursor` null es la última página. Del más nuevo al más viejo, sin repetir ni saltear entre páginas. Cursor inválido: 400 `WALLET_QUERY_INVALID`. Hasta el 08/12 `nextCursor` venía siempre null |
 | Carga | Siempre 201 con el movimiento: `mock-approved` → `POSTED`, `mock-pending` → `PENDING` (no hay 202); `mock-rejected` → 422 `WALLET_TOPUP_REJECTED` |
 
 Pendiente (la fixture `core/notificaciones.provisional.json` sigue provisional por esto):
@@ -157,7 +158,6 @@ Pendiente (la fixture `core/notificaciones.provisional.json` sigue provisional p
 | Tema | Suposición |
 | --- | --- |
 | Paginación de `/notifications` | El OpenAPI solo documenta `read` y devuelve `nextCursor`; seguimos mandando `limit` y `cursor` |
-| Paginación de `/wallets/me/transactions` | El OpenAPI solo documenta `limit` ("a lo sumo 100") y devuelve `nextCursor`; seguimos mandando `cursor` |
 | Límite de 100 pedidos por minuto en el proxy | Pendiente: todo lo del BFF sale de una sola IP |
 | Cookie de refresh con el front en otro sitio | Vista en un login real: `refreshToken`, `Path=/api/v1/auth`, `HttpOnly`, `SameSite=Lax`, 7 días, sin `Domain` y sin `Secure` (el contrato decía `Secure`). Desde otro sitio (incluso `localhost`) no viaja en el refresh. Resuelto con el reenvío de `/api/v1/auth/*` desde el nginx del front (funciona porque no fija `Domain`) |
 
@@ -407,7 +407,7 @@ Cómo lo usa el BFF (`GET /compras` y `GET /compras/{orderId}`, adaptador en
 
 | Tema | Estado |
 | --- | --- |
-| `GET /api/v1/eventos?desde=&hasta=` | Confirmado. Su API está en `https://uadenet-eventos-api.vercel.app` y responde con el token de CORE; por el Gateway, en producción, todavía da 502 (ver "Estado en producción") |
+| `GET /api/v1/eventos?desde=&hasta=` | Confirmado. Su API está en `https://uadenet-eventos-api.vercel.app` y responde con el token de CORE. Por el Gateway funciona desde el 08/12 |
 | `GET /api/v1/eventos/{id}` | Confirmado |
 | Recordatorio `evento.recordatorio` | Confirmado. Desde el 03/12 sale solo como evento `evento.recordatorio.v1` (`POST /internal/v1/events`), con el link en `data.url` |
 | Si `hasta` es inclusivo cuando se envía solo la fecha | Pendiente |
