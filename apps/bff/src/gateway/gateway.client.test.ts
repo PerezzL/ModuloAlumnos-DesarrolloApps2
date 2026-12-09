@@ -74,6 +74,19 @@ describe('GatewayClient', () => {
     });
   });
 
+  it('loguea en debug cada llamada con el módulo en el mensaje', async () => {
+    const debug = vi.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
+    server.use(http.get(`${GW}/api/v1/dining/*`, () => HttpResponse.json([])));
+
+    await client.get('COMEDOR', '/reservations/me');
+
+    expect(debug).toHaveBeenCalledWith(
+      expect.objectContaining({ modulo: 'COMEDOR', metodo: 'GET' }),
+      'Llamada a COMEDOR',
+    );
+    debug.mockRestore();
+  });
+
   it('loguea en debug el cuerpo de error que manda el Gateway', async () => {
     const debug = vi.spyOn(Logger.prototype, 'debug').mockImplementation(() => undefined);
     const problema = { status: 503, code: 'UPSTREAM_UNAVAILABLE', detail: 'dining caído' };
