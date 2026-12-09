@@ -69,12 +69,16 @@ export async function pedir(p: Pedido): Promise<unknown> {
     if (error instanceof DOMException && error.name === 'TimeoutError') throw timeout(p.modulo);
     throw noDisponible(p.modulo, error);
   } finally {
-    p.logger.debug({
-      modulo: p.modulo,
-      metodo: p.metodo,
-      url: p.url,
-      ms: Math.round(performance.now() - inicio),
-    });
+    // Con mensaje: Railway muestra el `msg` en la lista; sin él, la línea aparece vacía
+    p.logger.debug(
+      {
+        modulo: p.modulo,
+        metodo: p.metodo,
+        url: p.url,
+        ms: Math.round(performance.now() - inicio),
+      },
+      `Llamada a ${p.modulo}`,
+    );
   }
 
   const texto = await respuesta.text();
