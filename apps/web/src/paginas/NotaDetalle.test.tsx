@@ -82,7 +82,7 @@ describe('detalle de la nota de un examen (H27)', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: /notificaciones, 2 sin leer/i }));
     const panel = await screen.findByRole('region', { name: /panel de notificaciones/i });
-    await user.click(await within(panel).findByRole('button', { name: /bases de datos i/i }));
+    await user.click(await within(panel).findByRole('button', { name: /se publicó una nota/i }));
     expect(await screen.findByRole('heading', { name: '2do parcial' })).toBeInTheDocument();
     expect(pedido).toEqual({ cursoId: 'curso-bd1', notaId: 'exam-p1' });
   });

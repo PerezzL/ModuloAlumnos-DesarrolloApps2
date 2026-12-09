@@ -17,9 +17,9 @@ async function abrirPanel(ruta = '/') {
 
 const nueva = {
   id: 'n-nueva',
-  type: 'EXAM_RESULT_PUBLISHED',
-  title: 'Se publicó tu nota de Física I',
-  message: '2do parcial: 9 (aprobado)',
+  type: 'EVENT_RESCHEDULED',
+  title: 'Cambió la fecha de un evento',
+  message: '«Torneo de ajedrez» ahora es el viernes 9 de octubre a las 18:00.',
   actionUrl: '/student/courses/curso-fis1/exams/exam-p2',
   readAt: null as string | null,
   createdAt: '2026-10-04T15:00:00.000Z',
@@ -30,10 +30,41 @@ describe('centro de notificaciones (H21)', () => {
     const { panel } = await abrirPanel();
     const items = within(panel).getAllByRole('listitem');
     expect(items.map((i) => i.textContent)).toEqual([
-      expect.stringMatching(/Se acerca tu evento.*Recordatorio de evento\. No leída/),
+      expect.stringMatching(/Se acerca un evento.*Recordatorio de evento\. No leída/),
       expect.stringMatching(/sanción de biblioteca.*No leída/),
-      expect.stringMatching(/Bases de Datos I.*Nota publicada\. Leída/),
+      expect.stringMatching(/Se publicó una nota.*Nota publicada\. Leída/),
     ]);
+  });
+
+  it('los tipos que CORE arma en inglés se muestran con textos propios en español', async () => {
+    const { panel } = await abrirPanel();
+    expect(panel).toHaveTextContent('Ya podés ver la nota de un examen de tu cursada.');
+    expect(panel).not.toHaveTextContent(/Exam result published|subject 20/);
+    expect(panel).not.toHaveTextContent(/Library penalty|Upcoming academic event/);
+  });
+
+  it('una falta al comedor se muestra en español', async () => {
+    reiniciarCore(true);
+    notificaciones.items = [
+      {
+        ...nueva,
+        id: 'n-comedor',
+        type: 'DINING_NO_SHOW',
+        title: 'Dining reservation cancelled',
+        message: 'Your dining reservation for 2026-12-04T15:00:00.000Z was cancelled',
+        actionUrl: '/dining/reservations/r-1',
+      },
+    ];
+    renderApp('/notificaciones');
+    expect(await screen.findByText('No asististe a un turno del comedor')).toBeInTheDocument();
+    expect(screen.getByText(/^Falta al comedor\. No leída/)).toBeInTheDocument();
+  });
+
+  it('un tipo con texto del módulo de origen pasa tal cual', async () => {
+    reiniciarCore(true);
+    notificaciones.items = [nueva];
+    renderApp('/notificaciones');
+    expect(await screen.findByText('Cambió la fecha de un evento')).toBeInTheDocument();
   });
 
   it('un type desconocido usa la variante genérica', async () => {
@@ -91,8 +122,8 @@ describe('tiempo real (H23)', () => {
     act(() => ultimoSocket()!.simular('notification.created', nueva));
 
     expect(await screen.findByRole('button', { name: /3 sin leer/i })).toBeInTheDocument();
-    expect(within(panel).getAllByRole('listitem')[0]).toHaveTextContent(/Física I/);
-    expect(screen.getAllByText('Se publicó tu nota de Física I')).toHaveLength(2);
+    expect(within(panel).getAllByRole('listitem')[0]).toHaveTextContent(/Torneo de ajedrez/);
+    expect(screen.getAllByText('Cambió la fecha de un evento')).toHaveLength(2);
   });
 
   it('al cerrar sesión se cierra el socket', async () => {
@@ -116,12 +147,12 @@ describe('reconexión (H24)', () => {
     notificaciones.items.unshift(nueva);
 
     act(() => socket.simularConexion());
-    expect(await within(panel).findByText(/Física I/)).toBeInTheDocument();
+    expect(await within(panel).findByText(/Torneo de ajedrez/)).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /3 sin leer/i })).toBeInTheDocument();
 
     // La misma notificación llega tarde por el socket: no se duplica
     act(() => socket.simular('notification.created', nueva));
-    expect(within(panel).getAllByText(/Física I/)).toHaveLength(1);
+    expect(within(panel).getAllByText(/Torneo de ajedrez/)).toHaveLength(1);
     expect(screen.getByRole('button', { name: /3 sin leer/i })).toBeInTheDocument();
   });
 
@@ -177,7 +208,7 @@ describe('marcar como leídas (H25)', () => {
 describe('destino al tocar una notificación (H26, H28, H29)', () => {
   it('la nota de un examen lleva a la pantalla propia del detalle', async () => {
     const { panel, user, router } = await abrirPanel();
-    await user.click(within(panel).getByRole('button', { name: /bases de datos i/i }));
+    await user.click(within(panel).getByRole('button', { name: /se publicó una nota/i }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/cursadas/curso-bd1/notas/exam-p1'),
     );
@@ -190,7 +221,7 @@ describe('destino al tocar una notificación (H26, H28, H29)', () => {
     reiniciarCore(true);
     notificaciones.items = [{ ...nueva, actionUrl: 'https://otro-sitio.test/x' }];
     const { router } = renderApp('/notificaciones');
-    await userEvent.click(await screen.findByRole('button', { name: /física i/i }));
+    await userEvent.click(await screen.findByRole('button', { name: /cambió la fecha/i }));
     await waitFor(() => expect(notificaciones.items[0]?.readAt).toEqual(expect.any(String)));
     expect(router.state.location.pathname).toBe('/notificaciones');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -198,7 +229,7 @@ describe('destino al tocar una notificación (H26, H28, H29)', () => {
 
   it.each([
     ['sanción', /sanción de biblioteca/i, 'Biblioteca', 'https://biblioteca.test/prestamos/loan-1'],
-    ['recordatorio', /se acerca tu evento/i, 'Eventos', 'https://eventos.test/eventos/ev-1'],
+    ['recordatorio', /se acerca un evento/i, 'Eventos', 'https://eventos.test/eventos/ev-1'],
   ])(
     'la %s avisa que sale del portal y abre la URL configurada',
     async (_c, nombre, portal, url) => {

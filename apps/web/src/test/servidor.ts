@@ -172,8 +172,8 @@ const notificacionesIniciales = (): NotificacionCore[] => [
   {
     id: 'n-evento',
     type: 'EVENT_REMINDER',
-    title: 'Se acerca tu evento',
-    message: 'Jornada de Desarrollo de Software — 12 de octubre, 18:00',
+    title: 'Upcoming academic event',
+    message: 'Jornada de Desarrollo de Software starts on 2026-10-12T21:00:00.000Z',
     actionUrl: '/eventos/ev-1',
     readAt: null,
     createdAt: '2026-10-03T21:00:00.000Z',
@@ -181,8 +181,8 @@ const notificacionesIniciales = (): NotificacionCore[] => [
   {
     id: 'n-sancion',
     type: 'LIBRARY_PENALTY_APPLIED',
-    title: 'Tenés una sanción de biblioteca',
-    message: 'Devolviste un libro con 8 días de atraso.',
+    title: 'Library penalty applied',
+    message: 'A library penalty of 2500.00 ARS was applied',
     actionUrl: '/prestamos/loan-1',
     readAt: null,
     createdAt: '2026-09-20T13:00:00.000Z',
@@ -190,8 +190,8 @@ const notificacionesIniciales = (): NotificacionCore[] => [
   {
     id: 'n-nota',
     type: 'EXAM_RESULT_PUBLISHED',
-    title: 'Se publicó tu nota de Bases de Datos I',
-    message: '1er parcial: 7 (aprobado)',
+    title: 'Exam result published',
+    message: 'A new result is available for subject 20',
     actionUrl: '/student/courses/curso-bd1/exams/exam-p1',
     readAt: '2026-09-16T10:00:00.000Z',
     createdAt: '2026-09-15T20:15:00.000Z',

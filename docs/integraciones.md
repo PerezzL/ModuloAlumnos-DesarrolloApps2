@@ -132,8 +132,13 @@ CORE aclara que todo es compatible: no se quitaron rutas, campos, roles ni permi
 - **Notificaciones en producción** (05/12): llegan `DINING_NO_SHOW` (`/dining/reservations/{id}`,
   sin enlace en el portal), `LIBRARY_PENALTY_APPLIED` (`/prestamos/{loanId}`, relativo) y
   `EVENT_RESCHEDULED` / `EVENT_CANCELLED` (absolutos al portal de Eventos), como se describe
-  abajo. Los de comedor y biblioteca llegan con título y texto en inglés: el portal los
-  muestra tal cual.
+  abajo. Los que CORE arma desde un evento (`EXAM_RESULT_PUBLISHED`, `LIBRARY_PENALTY_APPLIED`,
+  `DINING_NO_SHOW`, `EVENT_REMINDER`) llegan con plantillas en inglés, fechas en UTC y la
+  materia como id ("A new result is available for subject 20"). El portal no los muestra: el
+  adaptador (`apps/web/src/core/notificaciones.ts`) les pone título y texto propios en español
+  según el `type`. Los que Eventos crea con su propio texto (`EVENT_CANCELLED`,
+  `EVENT_RESCHEDULED`) llegan en español y pasan tal cual. Pedido a CORE: traducir sus
+  plantillas (K-9 en `pruebas-produccion.md`).
 
 Confirmado por el OpenAPI (fixtures `core/wallet-me.json` y `core/transacciones.json`):
 
@@ -165,8 +170,9 @@ Cómo usa el front el `actionUrl` (traducción en `apps/web/src/notificaciones/d
   antes salía `/student/subjects/{subjectId}/results/{examId}`, que no trae el curso). Es el
   único aviso de nota: el Módulo 2 ya no crea el aviso directo `TEACHER_EXAM_RESULT_PUBLISHED`,
   así que no salen dos (confirmado por el Módulo 2, en su `main` desde su PR #3). `destino.ts`
-  todavía acepta ese tipo y la ruta `/cursadas/{courseId}/notas/{examId}` como respaldo, por si
-  quedó algún aviso de pruebas (en el CORE real no se llegó a crear ninguno: daban 403). El
+  todavía acepta ese tipo y la ruta `/cursadas/{courseId}/notas/{examId}`. Esa ruta no se puede
+  sacar: el aviso real del 08/12 llegó con `actionUrl` `/cursadas/11/notas/1`, no con la forma
+  `/student/courses/...` que había confirmado CORE. El
   `examId` es el `notaId` de nuestro contrato (confirmado), así que el listado de notas y la
   notificación llevan a la misma pantalla.
 - `LIBRARY_PENALTY_APPLIED` → detalle del préstamo en el portal de Biblioteca
@@ -197,7 +203,7 @@ alineación que publicó el Módulo 2 (diciembre 2026).
 | Catálogo de tipos de examen (`category`) | Confirmado; puede crecer |
 | `gradedBy` | Confirmado: UUID del docente, el mismo de Backoffice |
 | Aviso de nota publicada | Confirmado (04/12): lo arma CORE desde el evento (`EXAM_RESULT_PUBLISHED`); el Módulo 2 ya no crea `TEACHER_EXAM_RESULT_PUBLISHED` (en su `main`, PR #3) |
-| Ruta del `actionUrl` de ese aviso | Confirmada (04/12): `/student/courses/{courseId}/exams/{examId}`, la arma CORE |
+| Ruta del `actionUrl` de ese aviso | La arma CORE. Confirmó `/student/courses/{courseId}/exams/{examId}` (04/12), pero en producción llegó `/cursadas/{courseId}/notas/{examId}` (08/12). `destino.ts` acepta las dos |
 | Acceso con el token del alumno | Confirmado (03/12): las rutas `/students/...` aceptan el token del propio alumno o el de servicio. `GET /courses/{courseId}/results` es solo con token de servicio; no la usamos |
 
 - **Asistencia:** `threshold` es el porcentaje mínimo para quedar `REGULAR` (hoy 75).
