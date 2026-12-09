@@ -13,3 +13,4 @@ docs/core export-ignore
 .github/pull_request_template.md export-ignore
 .claude export-ignore
 docs/equipo.md export-ignore
+docs/guia-errores.md export-ignore
