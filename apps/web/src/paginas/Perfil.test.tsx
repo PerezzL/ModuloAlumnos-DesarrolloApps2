@@ -15,6 +15,8 @@ describe('perfil', () => {
           nombre: 'Valentina',
           legajo: '1123456',
           carrera: 'Ingeniería en Informática',
+          planId: '12',
+          plan: 'Plan 2024 (INF-2024)',
         }),
       ),
     );
@@ -22,6 +24,8 @@ describe('perfil', () => {
     expect(await screen.findByRole('heading', { name: 'Mis datos' })).toBeInTheDocument();
     expect((await screen.findAllByText('1123456')).length).toBe(2);
     expect(screen.getAllByText('Ingeniería en Informática').length).toBeGreaterThan(0);
+    expect(screen.getByText('Plan de estudios')).toBeInTheDocument();
+    expect(screen.getByText('Plan 2024 (INF-2024)')).toBeInTheDocument();
   });
 
   it('si Backoffice no responde, avisa, muestra el mail y no cierra la sesión', async () => {

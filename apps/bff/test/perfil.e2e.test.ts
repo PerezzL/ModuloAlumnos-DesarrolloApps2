@@ -14,11 +14,19 @@ const carreras = () =>
   http.get(RUTAS_ACADEMICO.CARRERAS, () =>
     HttpResponse.json(fixture('academic/carreras.provisional.json')),
   );
+const planesCarrera = () =>
+  http.get(RUTAS_ACADEMICO.PLANES_CARRERA, ({ params }) => {
+    const planes = fixture<Record<string, object>>('academic/planes-carrera.provisional.json');
+    const id = String(params.carreraId);
+    return Object.hasOwn(planes, id)
+      ? HttpResponse.json(planes[id])
+      : HttpResponse.json({ code: 'RESOURCE_NOT_FOUND' }, { status: 404 });
+  });
 
 describe('GET /me', () => {
   const e2e = prepararE2E();
 
-  it('combina token, Backoffice y la carrera del Módulo 9, y cumple el contrato', async () => {
+  it('combina token, Backoffice, carrera y plan del Módulo 9, y cumple el contrato', async () => {
     let autorizacion: string | null = null;
     e2e.server.use(
       http.get(USUARIO, ({ request }) => {
@@ -26,6 +34,7 @@ describe('GET /me', () => {
         return HttpResponse.json(datos);
       }),
       carreras(),
+      planesCarrera(),
     );
     const res = await e2e.get('/me');
     expect(res.status).toBe(200);
@@ -37,6 +46,7 @@ describe('GET /me', () => {
       legajo: '1123456',
       carrera: 'Ingeniería en Informática',
       planId: '12',
+      plan: 'Plan 2024 (INF-2024)',
     });
     expect(contrato.validar('get', '/me', 200, res.body).errores).toEqual([]);
     // Backoffice se lee con el token de servicio: el del alumno no sale del BFF
@@ -102,12 +112,62 @@ describe('GET /me · nombre de la carrera', () => {
     e2e.server.use(
       http.get(USUARIO, () => HttpResponse.json(datos)),
       respuesta,
+      planesCarrera(),
     );
     const res = await e2e.get('/me');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ nombre: 'Valentina', planId: '12' });
     expect(res.body).not.toHaveProperty('carrera');
     expect(contrato.validar('get', '/me', 200, res.body).errores).toEqual([]);
+  });
+});
+
+// App propia: los planes de cada carrera quedan en caché entre requests de la misma app
+describe('GET /me · nombre del plan', () => {
+  const e2e = prepararE2E();
+
+  it.each([
+    [
+      'el Módulo 9 está caído',
+      http.get(RUTAS_ACADEMICO.PLANES_CARRERA, () => new HttpResponse(null, { status: 503 })),
+    ],
+    [
+      'la carrera no existe en el Módulo 9',
+      http.get(RUTAS_ACADEMICO.PLANES_CARRERA, () =>
+        HttpResponse.json({ code: 'RESOURCE_NOT_FOUND' }, { status: 404 }),
+      ),
+    ],
+    [
+      'el plan no es de la carrera',
+      http.get(RUTAS_ACADEMICO.PLANES_CARRERA, () =>
+        HttpResponse.json([{ id: 99, codigo: 'X', nombre: 'Otro plan' }]),
+      ),
+    ],
+  ])('si %s, el perfil sale sin plan', async (_caso, respuesta) => {
+    e2e.server.use(
+      http.get(USUARIO, () => HttpResponse.json(datos)),
+      carreras(),
+      respuesta,
+    );
+    const res = await e2e.get('/me');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ carrera: 'Ingeniería en Informática', planId: '12' });
+    expect(res.body).not.toHaveProperty('plan');
+    expect(contrato.validar('get', '/me', 200, res.body).errores).toEqual([]);
+  });
+});
+
+describe('GET /me · plan anterior al vigente', () => {
+  const e2e = prepararE2E({ claims: { careerIds: [3], planIds: [8] } });
+
+  it('nombra el plan del token aunque no sea el activo de la carrera', async () => {
+    e2e.server.use(
+      http.get(USUARIO, () => HttpResponse.json(datos)),
+      carreras(),
+      planesCarrera(),
+    );
+    const res = await e2e.get('/me');
+    expect(res.body).toMatchObject({ planId: '8', plan: 'Plan 2018 (INF-2018)' });
   });
 });
 
@@ -127,10 +187,15 @@ describe('GET /me · carrera del token', () => {
         }),
       ),
       carreras(),
+      planesCarrera(),
     );
     const res = await e2e.get('/me');
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ carrera: 'Ingeniería en Informática', planId: '12' });
+    expect(res.body).toMatchObject({
+      carrera: 'Ingeniería en Informática',
+      planId: '12',
+      plan: 'Plan 2024 (INF-2024)',
+    });
     expect(contrato.validar('get', '/me', 200, res.body).errores).toEqual([]);
   });
 
@@ -149,21 +214,32 @@ describe('GET /me · carrera del token', () => {
   });
 });
 
-describe('GET /me · caché de carreras', () => {
+describe('GET /me · caché de carreras y planes', () => {
   const e2e = prepararE2E();
 
-  it('el catálogo de carreras se pide una vez entre requests', async () => {
+  it('el catálogo de carreras y los planes se piden una vez entre requests', async () => {
     let consultas = 0;
+    let consultasPlanes = 0;
     e2e.server.use(
       http.get(USUARIO, () => HttpResponse.json(datos)),
       http.get(RUTAS_ACADEMICO.CARRERAS, () => {
         consultas++;
         return HttpResponse.json(fixture('academic/carreras.provisional.json'));
       }),
+      http.get(RUTAS_ACADEMICO.PLANES_CARRERA, () => {
+        consultasPlanes++;
+        return HttpResponse.json(
+          fixture<Record<string, object>>('academic/planes-carrera.provisional.json')['3'],
+        );
+      }),
     );
     await e2e.get('/me');
     const res = await e2e.get('/me');
-    expect(res.body).toMatchObject({ carrera: 'Ingeniería en Informática' });
+    expect(res.body).toMatchObject({
+      carrera: 'Ingeniería en Informática',
+      plan: 'Plan 2024 (INF-2024)',
+    });
     expect(consultas).toBe(1);
+    expect(consultasPlanes).toBe(1);
   });
 });

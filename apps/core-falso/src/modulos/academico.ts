@@ -145,6 +145,14 @@ export function moduloAcademico(estado: EstadoAcademico) {
     res.json(fixture('academic/carreras.provisional.json'));
   });
 
+  router.get('/api/v1/academica/carreras/:carreraId/planes', (req, res) => {
+    const todas = fixture<Record<string, unknown[]>>('academic/planes-carrera.provisional.json');
+    if (!Object.hasOwn(todas, req.params.carreraId)) {
+      return enviarProblema(res, 404, 'RESOURCE_NOT_FOUND', 'Carrera inexistente');
+    }
+    res.json(todas[req.params.carreraId]);
+  });
+
   router.get('/api/v1/academica/planes/:planId/asignaturas', (req, res) => {
     const todos = planes();
     if (!Object.hasOwn(todos, req.params.planId)) {

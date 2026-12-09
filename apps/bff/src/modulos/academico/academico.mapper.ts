@@ -24,6 +24,7 @@ import {
   InscripcionCreada,
   InscripcionesAlumno,
   Periodos,
+  PlanesCarrera,
   ProblemaModulo,
   TurnosExamen,
 } from './academico.origen';
@@ -165,6 +166,16 @@ export function aPlanesActivos(datos: unknown): Map<string, string> {
     parsearOrigen('GESTION_ACADEMICA', Carreras, datos).flatMap((c) =>
       c.ultimoPlanActivo ? [[idOpaco(c.id), idOpaco(c.ultimoPlanActivo.id)] as const] : [],
     ),
+  );
+}
+
+/** Planes de una carrera → nombre para mostrar por id de plan: "nombre (código)". */
+export function aPlanesCarrera(datos: unknown): Map<string, string> {
+  return new Map(
+    parsearOrigen('GESTION_ACADEMICA', PlanesCarrera, datos).map((p) => [
+      idOpaco(p.id),
+      p.codigo ? `${p.nombre} (${p.codigo})` : p.nombre,
+    ]),
   );
 }
 

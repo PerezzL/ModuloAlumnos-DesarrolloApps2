@@ -39,6 +39,7 @@ export function Perfil() {
             <Dato etiqueta="Mail" valor={perfil?.email ?? email} />
             <Dato etiqueta="Legajo" valor={perfil?.legajo} />
             <Dato etiqueta="Carrera" valor={perfil?.carrera} />
+            <Dato etiqueta="Plan de estudios" valor={perfil?.plan} />
           </dl>
         </>
       )}

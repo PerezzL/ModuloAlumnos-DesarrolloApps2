@@ -1,0 +1,33 @@
+{
+  "3": [
+    {
+      "id": 12,
+      "codigo": "INF-2024",
+      "nombre": "Plan 2024",
+      "vigenciaDesde": "2024-03-01",
+      "cantidadAsignaturas": 9,
+      "estado": "ACTIVO",
+      "carreraId": 3
+    },
+    {
+      "id": 8,
+      "codigo": "INF-2018",
+      "nombre": "Plan 2018",
+      "vigenciaDesde": "2018-03-01",
+      "cantidadAsignaturas": 40,
+      "estado": "ACTIVO",
+      "carreraId": 3
+    }
+  ],
+  "5": [
+    {
+      "id": 20,
+      "codigo": "LAS-2024",
+      "nombre": "Plan 2024",
+      "vigenciaDesde": "2024-03-01",
+      "cantidadAsignaturas": 1,
+      "estado": "ACTIVO",
+      "carreraId": 5
+    }
+  ]
+}

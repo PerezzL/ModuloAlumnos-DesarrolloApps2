@@ -640,6 +640,13 @@ components:
             Plan de estudios del alumno: el primero del claim `planIds` del token de CORE o,
             si no trae, el que informa Backoffice para su carrera. Null si ninguno lo tiene
             (la oferta usa entonces el plan activo de la carrera en el Módulo 9).
+        plan:
+          type: string
+          x-provisional: true
+          description: >
+            Nombre del plan de estudios del alumno para mostrar, con su código si el Módulo 9
+            lo informa (p. ej. "Plan de estudio 2026 (INF-126)"). Ausente si no hay plan o el
+            Módulo 9 no lo pudo resolver.
       example:
         id: "alumno-456"
         email: jperez@uade.edu.ar
@@ -648,6 +655,7 @@ components:
         legajo: "1123456"
         carrera: Ingeniería en Informática
         planId: "plan-2020"
+        plan: Plan de estudio 2020 (INF-120)
 
     Asignatura:
       type: object
