@@ -58,6 +58,8 @@ export async function pedir(p: Pedido): Promise<unknown> {
 
   const inicio = performance.now();
   let respuesta: Response;
+  // Queda undefined si el pedido no llegó a tener respuesta (timeout, conexión)
+  let status: number | undefined;
   try {
     respuesta = await fetch(p.url, {
       method: p.metodo,
@@ -65,6 +67,7 @@ export async function pedir(p: Pedido): Promise<unknown> {
       body: p.body === undefined ? undefined : JSON.stringify(p.body),
       signal: AbortSignal.timeout(p.timeoutMs),
     });
+    status = respuesta.status;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') throw timeout(p.modulo);
     throw noDisponible(p.modulo, error);
@@ -75,6 +78,7 @@ export async function pedir(p: Pedido): Promise<unknown> {
         modulo: p.modulo,
         metodo: p.metodo,
         url: p.url,
+        status,
         ms: Math.round(performance.now() - inicio),
       },
       `Llamada a ${p.modulo}`,
@@ -89,6 +93,18 @@ export async function pedir(p: Pedido): Promise<unknown> {
       if (texto === '') return undefined;
       throw invalido(p.modulo, 'El cuerpo de la respuesta no es JSON');
     }
+    // Solo con LOG_LEVEL=trace (verbose de Nest = trace de pino): son datos del alumno, se
+    // prende en Railway para ver qué devolvió un módulo y se vuelve a apagar
+    p.logger.verbose(
+      {
+        modulo: p.modulo,
+        status: respuesta.status,
+        ...(texto.length > MAX_CUERPO_TRACE
+          ? { cuerpo: texto.slice(0, MAX_CUERPO_TRACE), recortado: true }
+          : { cuerpo }),
+      },
+      `Respuesta de ${p.modulo}`,
+    );
     return cuerpo;
   }
   // Lo que explica el Gateway (o el módulo) sobre la falla: el front solo recibe el code propio
@@ -131,3 +147,5 @@ function parsear(texto: string): unknown {
 const SIN_JSON = Symbol('SIN_JSON');
 /** Un error que no es JSON puede ser una página HTML entera: se loguea solo el principio */
 const MAX_CUERPO_LOG = 1000;
+/** Una respuesta exitosa puede ser una lista larga: se loguea entera hasta este largo */
+const MAX_CUERPO_TRACE = 10_000;
