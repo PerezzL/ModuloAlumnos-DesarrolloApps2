@@ -550,6 +550,7 @@ lista los endpoints y formatos que van a exponer, pero CORE todavía no lo confi
 | `GET /api/planificacion/periodos` | Implementado |
 | `GET /api/planificacion/cursos?periodoId=` | Implementado |
 | `GET /api/academica/carreras` · `/carreras/{carreraId}/planes` · `/planes/{planId}/asignaturas` | Implementado |
+| Planes de una carrera (`/carreras/{carreraId}/planes`) | Visto en producción (09/12): todos los planes de la carrera, vigentes o no, con la forma de `ultimoPlanActivo` (`id`, `codigo`, `nombre`, `vigenciaDesde`, `cantidadAsignaturas`, `estado`, `carreraId`). El perfil lo usa para nombrar el plan del alumno. No hay `GET /planes/{id}` ni `GET /carreras/{id}` (405) |
 | `GET /api/planificacion/cursos/{cursoId}/notas/{alumnoId}` (nota final) | Implementado; el portal no lo usa porque la nota ya viene en las inscripciones |
 | Fuente única de la nota final | Resuelto (I-22, 02/12): el Módulo 9. El alumno la lee con su propio JWT (200; la de otro alumno, 403) |
 | `GET /api/planificacion/alumnos/{alumnoId}/inscripciones?periodoId=` | Forma definida en el pedido a CORE: `InscripcionAlumno[]` (ver abajo) |

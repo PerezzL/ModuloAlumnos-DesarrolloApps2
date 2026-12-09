@@ -42,6 +42,7 @@ describe('Módulos externos desde fixtures', () => {
       '/api/v1/academic/planificacion/cursos?periodoId=4',
       '/api/v1/academic/academica/carreras',
       '/api/v1/academic/academica/carreras/con-ultimo-plan-activo',
+      '/api/v1/academic/academica/carreras/3/planes',
       '/api/v1/academic/academica/planes/12/asignaturas',
       '/api/v1/academic/academica/asignaturas/107/correlatividades',
       `/api/v1/academic/planificacion/alumnos/${DEMO}/inscripciones`,

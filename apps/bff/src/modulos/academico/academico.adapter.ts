@@ -19,13 +19,14 @@ import {
   aInscripciones,
   aPeriodos,
   aPlanesActivos,
+  aPlanesCarrera,
   aRechazoInscripcion,
   turnosAItems,
 } from './academico.mapper';
 
 /**
- * Datos de baja variación: correlatividades, materias del plan (nombres de asignatura) y el
- * catálogo de carreras. Ningún pedido depende de que estén cacheados.
+ * Datos de baja variación: correlatividades, materias del plan (nombres de asignatura), el
+ * catálogo de carreras y los planes de cada carrera. Ningún pedido depende de que estén cacheados.
  */
 const TTL_CATALOGO_MS = 60 * 60 * 1000;
 
@@ -41,6 +42,7 @@ export class AcademicoAdapter {
   private readonly asignaturasPlan = new CacheTtl<Asignatura[]>(TTL_CATALOGO_MS);
   private readonly carreras = new CacheTtl<Map<string, string>>(TTL_CATALOGO_MS);
   private readonly planesActivos = new CacheTtl<Map<string, string>>(TTL_CATALOGO_MS);
+  private readonly planesCarrera = new CacheTtl<Map<string, string>>(TTL_CATALOGO_MS);
 
   constructor(private readonly gateway: GatewayClient) {}
 
@@ -113,6 +115,27 @@ export class AcademicoAdapter {
       ),
     );
     return planes.get(carreraId) ?? null;
+  }
+
+  /**
+   * Nombre para mostrar de un plan de la carrera, o null si el Módulo 9 no lo conoce. El
+   * Módulo 9 no tiene `GET /planes/{id}`: se piden todos los de la carrera y se busca.
+   */
+  async nombrePlan(carreraId: string, planId: string): Promise<string | null> {
+    const planes = await this.planesCarrera.obtener(carreraId, async () => {
+      try {
+        return aPlanesCarrera(
+          await this.gateway.get(
+            'GESTION_ACADEMICA',
+            `/academica/carreras/${encodeURIComponent(carreraId)}/planes`,
+          ),
+        );
+      } catch (error) {
+        if (es404(error)) return new Map<string, string>();
+        throw error;
+      }
+    });
+    return planes.get(planId) ?? null;
   }
 
   /** Correlativas de una asignatura. Si el Módulo 9 no la conoce, no tiene correlativas. */

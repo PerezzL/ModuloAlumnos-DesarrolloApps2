@@ -104,6 +104,14 @@ export const Carreras = z.array(
     .passthrough(),
 );
 
+/**
+ * `GET /api/academica/carreras/{carreraId}/planes`: todos los planes de la carrera, vigentes o
+ * no. Visto en el Módulo 9 real (diciembre 2026), con la misma forma que `ultimoPlanActivo`.
+ */
+export const PlanesCarrera = z.array(
+  z.object({ id, nombre: z.string(), codigo: z.string().nullable().optional() }).passthrough(),
+);
+
 /** `GET /api/academica/asignaturas/{asignaturaId}/correlatividades`, agrupadas por tipo. */
 export const Correlatividades = z
   .object({

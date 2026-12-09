@@ -91,6 +91,7 @@ Cuando un módulo confirma o cambia su respuesta:
 | `academic/periodos.provisional.json` | `GET /api/v1/planificacion/periodos` |
 | `academic/turnos-examen.provisional.json` | `GET /api/v1/planificacion/turnos-examen` |
 | `academic/cursos.provisional.json` | `GET /api/v1/planificacion/cursos?periodoId=` (no filtra por plan) |
+| `academic/planes-carrera.provisional.json` | `GET /api/v1/academica/carreras/{carreraId}/planes`, por carrera (forma vista en producción) |
 | `academic/planes-asignaturas.provisional.json` | `GET /api/v1/academica/planes/{planId}/asignaturas`, por plan |
 | `academic/correlatividades.provisional.json` | `GET /api/v1/academica/asignaturas/{id}/correlatividades`, por asignatura |
 | `academic/inscripciones-alumno.provisional.json` | `GET /api/v1/planificacion/alumnos/{alumnoId}/inscripciones` |

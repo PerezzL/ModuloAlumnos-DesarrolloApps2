@@ -10,6 +10,7 @@ import {
   aInscripciones,
   aPeriodos,
   aPlanesActivos,
+  aPlanesCarrera,
   aRechazoInscripcion,
   turnosAItems,
 } from './academico.mapper';
@@ -346,5 +347,29 @@ describe('mapper de Gestión Académica: carreras', () => {
 
   it('una carrera sin nombre es 502 de Gestión Académica', () => {
     es502(() => aCarreras([{ id: 3 }]));
+  });
+});
+
+describe('mapper de Gestión Académica: planes de una carrera', () => {
+  const planes = fixture<Record<string, unknown>>('academic/planes-carrera.provisional.json');
+
+  it('arma el nombre para mostrar por id de plan, vigente o no', () => {
+    const nombres = aPlanesCarrera(planes['3']);
+    expect(nombres.get('12')).toBe('Plan 2024 (INF-2024)');
+    expect(nombres.get('8')).toBe('Plan 2018 (INF-2018)');
+    expect(nombres.has('20')).toBe(false);
+  });
+
+  it('sin código, solo el nombre', () => {
+    const nombres = aPlanesCarrera([
+      { id: '7', nombre: 'Plan viejo', codigo: null },
+      { id: 9, nombre: 'Plan sin código' },
+    ]);
+    expect(nombres.get('7')).toBe('Plan viejo');
+    expect(nombres.get('9')).toBe('Plan sin código');
+  });
+
+  it('un plan sin nombre es 502 de Gestión Académica', () => {
+    es502(() => aPlanesCarrera([{ id: 12, codigo: 'INF-2024' }]));
   });
 });

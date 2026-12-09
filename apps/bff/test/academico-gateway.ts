@@ -11,6 +11,7 @@ export const RUTAS_ACADEMICO = {
   ASIGNATURAS_PLAN: `${M9}/academica/planes/:planId/asignaturas`,
   CARRERAS: `${M9}/academica/carreras`,
   CARRERAS_CON_PLAN: `${M9}/academica/carreras/con-ultimo-plan-activo`,
+  PLANES_CARRERA: `${M9}/academica/carreras/:carreraId/planes`,
   CORRELATIVIDADES: `${M9}/academica/asignaturas/:asignaturaId/correlatividades`,
   INSCRIPCIONES: `${M9}/planificacion/alumnos/:alumnoId/inscripciones`,
   INSCRIBIR: `${M9}/planificacion/cursos/:cursoId/inscripciones`,
