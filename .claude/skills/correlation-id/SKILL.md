@@ -48,6 +48,11 @@ de Railway.
    `git log`. Esa línea es de nivel `debug`: necesita `LOG_LEVEL=debug` en Railway y un
    deploy que incluya el commit que la agrega.
 
+   Las líneas `Llamada a <MÓDULO>` (también `debug`) traen `url`, `status` y `ms` de cada
+   llamada. Para ver qué devolvió un módulo cuando respondió bien, hace falta
+   `LOG_LEVEL=trace`: agrega la línea `Respuesta de <MÓDULO>` con el `cuerpo` (recortado
+   si es largo). Son datos del alumno: se prende para debuggear y se vuelve a `debug`.
+
 4. **Interpretar** con la tabla de abajo y responder con: qué pantalla y qué pedido, qué
    módulo falló, qué dijo CORE, de quién es el problema y qué hacer.
 

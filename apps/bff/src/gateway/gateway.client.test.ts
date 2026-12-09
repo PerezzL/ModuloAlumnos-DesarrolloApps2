@@ -81,10 +81,36 @@ describe('GatewayClient', () => {
     await client.get('COMEDOR', '/reservations/me');
 
     expect(debug).toHaveBeenCalledWith(
-      expect.objectContaining({ modulo: 'COMEDOR', metodo: 'GET' }),
+      expect.objectContaining({ modulo: 'COMEDOR', metodo: 'GET', status: 200 }),
       'Llamada a COMEDOR',
     );
     debug.mockRestore();
+  });
+
+  it('loguea en trace el cuerpo de una respuesta exitosa', async () => {
+    const verbose = vi.spyOn(Logger.prototype, 'verbose').mockImplementation(() => undefined);
+    server.use(http.get(`${GW}/api/v1/dining/*`, () => HttpResponse.json([{ id: 'r1' }])));
+
+    await client.get('COMEDOR', '/reservations/me');
+
+    expect(verbose).toHaveBeenCalledWith(
+      { modulo: 'COMEDOR', status: 200, cuerpo: [{ id: 'r1' }] },
+      'Respuesta de COMEDOR',
+    );
+    verbose.mockRestore();
+  });
+
+  it('recorta en el log de trace un cuerpo muy largo', async () => {
+    const verbose = vi.spyOn(Logger.prototype, 'verbose').mockImplementation(() => undefined);
+    const largo = Array.from({ length: 2000 }, (_, i) => ({ id: `r${i}` }));
+    server.use(http.get(`${GW}/api/v1/dining/*`, () => HttpResponse.json(largo)));
+
+    await client.get('COMEDOR', '/reservations/me');
+
+    const [datos] = verbose.mock.calls[0] as [{ cuerpo: string; recortado: boolean }];
+    expect(datos.recortado).toBe(true);
+    expect(datos.cuerpo).toHaveLength(10_000);
+    verbose.mockRestore();
   });
 
   it('loguea en debug el cuerpo de error que manda el Gateway', async () => {
