@@ -6,6 +6,7 @@ import {
   CalendarX,
   GraduationCap,
   type LucideIcon,
+  UtensilsCrossed,
 } from 'lucide-react';
 
 const NOTA = {
@@ -21,6 +22,11 @@ const VARIANTES: Record<string, { etiqueta: string; icono: LucideIcon; clases: s
   LIBRARY_PENALTY_APPLIED: {
     etiqueta: 'Sanción de biblioteca',
     icono: BookX,
+    clases: 'bg-peligro-fondo text-peligro-texto',
+  },
+  DINING_NO_SHOW: {
+    etiqueta: 'Falta al comedor',
+    icono: UtensilsCrossed,
     clases: 'bg-peligro-fondo text-peligro-texto',
   },
   EVENT_REMINDER: {

@@ -18,6 +18,7 @@ export type TipoConocido =
   | 'EXAM_RESULT_PUBLISHED'
   | 'TEACHER_EXAM_RESULT_PUBLISHED'
   | 'LIBRARY_PENALTY_APPLIED'
+  | 'DINING_NO_SHOW'
   | 'EVENT_REMINDER'
   | 'EVENT_RESCHEDULED'
   | 'EVENT_CANCELLED';
@@ -45,12 +46,40 @@ export interface NotificacionCore {
   createdAt: string;
 }
 
+/**
+ * Textos propios para los tipos que CORE arma desde el evento del módulo de origen. CORE los
+ * escribe con plantillas en inglés, con fechas en UTC y la materia como id (visto en producción,
+ * 08/12), así que el portal no los muestra: los datos que traen solo están dentro de ese texto.
+ * Los tipos que el módulo crea con su propio texto (los de Eventos) pasan tal cual.
+ */
+const TEXTOS_PROPIOS: Record<string, { titulo: string; mensaje: string }> = {
+  EXAM_RESULT_PUBLISHED: {
+    titulo: 'Se publicó una nota',
+    mensaje: 'Ya podés ver la nota de un examen de tu cursada.',
+  },
+  LIBRARY_PENALTY_APPLIED: {
+    titulo: 'Tenés una sanción de biblioteca',
+    mensaje:
+      'Se te aplicó una sanción por un préstamo. El detalle está en el portal de Biblioteca.',
+  },
+  DINING_NO_SHOW: {
+    titulo: 'No asististe a un turno del comedor',
+    mensaje: 'Tu reserva se canceló por inasistencia y el cargo no se reintegra.',
+  },
+  EVENT_REMINDER: {
+    titulo: 'Se acerca un evento',
+    mensaje:
+      'Tenés un evento próximo en el que estás inscripto. El detalle está en el portal de Eventos.',
+  },
+};
+
 export function aNotificacion(n: NotificacionCore): Notificacion {
+  const propios = TEXTOS_PROPIOS[n.type];
   return {
     id: String(n.id),
     tipo: n.type,
-    titulo: n.title ?? '',
-    mensaje: n.message ?? '',
+    titulo: propios?.titulo ?? n.title ?? '',
+    mensaje: propios?.mensaje ?? n.message ?? '',
     actionUrl: n.actionUrl ?? null,
     leida: n.readAt != null,
     fecha: n.createdAt,

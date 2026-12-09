@@ -82,8 +82,9 @@ export function ejemplo(tipo: TipoNotificacion) {
   const ejemplos: Record<TipoNotificacion, DatosNotificacion> = {
     EXAM_RESULT_PUBLISHED: {
       type: tipo,
-      title: 'Se publicó tu nota de Desarrollo de Aplicaciones I',
-      message: 'Recuperatorio Parcial 1: 8 (aprobado)',
+      // Texto como lo arma CORE en producción: plantilla en inglés (08/12)
+      title: 'Exam result published',
+      message: 'A new result is available for subject 21',
       // CORE lo arma desde teacher.exam-result.published.v1 (confirmado por CORE, 04/12)
       actionUrl: '/student/courses/1006/exams/202',
       sourceModule: 'teacher',
@@ -92,8 +93,8 @@ export function ejemplo(tipo: TipoNotificacion) {
     },
     LIBRARY_PENALTY_APPLIED: {
       type: tipo,
-      title: 'Tenés una sanción de biblioteca',
-      message: 'Devolviste un libro con 3 días de atraso. Multa: $ 1500,00',
+      title: 'Library penalty applied',
+      message: 'A library penalty of 1500.00 ARS was applied',
       actionUrl: `/prestamos/${ref}`,
       sourceModule: 'library',
       sourceReference: `penalty/${ref}`,
@@ -101,8 +102,8 @@ export function ejemplo(tipo: TipoNotificacion) {
     },
     EVENT_REMINDER: {
       type: tipo,
-      title: 'Tu evento comienza en una semana',
-      message: 'Torneo interfacultades de ajedrez — 7 de noviembre, 10:00',
+      title: 'Upcoming academic event',
+      message: 'Torneo interfacultades de ajedrez starts on 2026-11-07T13:00:00.000Z',
       actionUrl:
         'https://uadenet-eventos-web.vercel.app/eventos/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
       sourceModule: 'events',

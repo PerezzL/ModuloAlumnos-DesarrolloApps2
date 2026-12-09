@@ -249,7 +249,7 @@ Con el contrato confirmado del Módulo 2 (fixtures `teacher/*.json`).
 | Notas | Bases de Datos I | Parcial 1: 7, TP1 (Integrador): 9, Parcial 2 pendiente; promedio 8 |
 | Notas con ausente e instancia desconocida | Desarrollo de Aplicaciones I | Parcial 1: 3,5 desaprobado, recuperatorio 8 aprobado, "Exposición oral" ausente con instancia "—"; el TP1 cancelado no aparece |
 | Detalle de nota | Abrir el recuperatorio de Desarrollo de Aplicaciones I | Nota 8, aprobado, docente Carla Ruiz; enlace para volver a la cursada |
-| Nota desde la notificación | Tocar "Se publicó tu nota de Bases de Datos I" en la campana | Detalle del Parcial 1: nota 7, docente Laura Gómez |
+| Nota desde la notificación | Tocar "Se publicó una nota" en la campana | Detalle del Parcial 1: nota 7, docente Laura Gómez |
 | Nota final en el historial | Mis cursos | Programación I 8 y Matemática Discreta 7 (del Módulo 9); Algoritmos sin nota |
 | Curso o nota ajenos | `/alumnos/cursos/no-existe` o `/cursadas/1005/notas/no-existe` | "No encontramos esa cursada" / "esa nota" |
 | Módulo 2 caído | Falla `teacher: caido` | El detalle sale con el encabezado y un aviso con reintento en asistencia y en notas (`DOCENTE` en `fuentesConError`); el historial sale completo, con notas finales; el detalle de nota muestra error |
