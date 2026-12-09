@@ -138,7 +138,7 @@ CORE aclara que todo es compatible: no se quitaron rutas, campos, roles ni permi
   adaptador (`apps/web/src/core/notificaciones.ts`) les pone título y texto propios en español
   según el `type`. Los que Eventos crea con su propio texto (`EVENT_CANCELLED`,
   `EVENT_RESCHEDULED`) llegan en español y pasan tal cual. Pedido a CORE: traducir sus
-  plantillas (K-9 en `pruebas-produccion.md`).
+  plantillas.
 
 Confirmado por el OpenAPI (fixtures `core/wallet-me.json` y `core/transacciones.json`):
 
