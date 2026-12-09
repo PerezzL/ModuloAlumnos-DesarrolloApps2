@@ -11,6 +11,7 @@ Documentos de trabajo relacionados (tampoco van en la entrega):
 | [`plan.md`](plan.md) | Decisiones tomadas, pasos de armado y pendientes |
 | [`demo-guide.md`](demo-guide.md) | Guion de la demo de la segunda entrega |
 | [`integracion-real.md`](integracion-real.md) | Qué tocar cuando un módulo confirma su contrato y cómo conectar al CORE real |
+| [`guia-errores.md`](guia-errores.md) | Guía rápida: qué revisar ante cualquier error (por `code`, por síntoma, por módulo) y recetas de arreglo |
 | [`pruebas-produccion.md`](pruebas-produccion.md) | Casos para probar el portal desplegado contra el CORE real, a mano o con un agente, y registro de corridas |
 | [`core/CORE_INTEGRACION.md`](core/CORE_INTEGRACION.md) | Contrato de integración de CORE (auth, notificaciones, saldo, Gateway) |
 
